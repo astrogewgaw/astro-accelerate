@@ -1,5 +1,5 @@
-#include <iostream>
 #include "aa_filterbank_metadata.hpp"
+#include <iostream>
 
 using namespace astroaccelerate;
 
@@ -7,28 +7,28 @@ int main() {
 
   const double az_start = 0;
   const double za_start = 0;
-  const double src_raj = 0;
-  const double src_dej = 0;
-  const double tstart = 0;
-  const double tsamp = 0;
-  const double refdm = 0;
-  const double period = 0;
-  const double fch1 = 0;
-  const double foff = 0;
+  const double src_raj  = 0;
+  const double src_dej  = 0;
+  const double tstart   = 0;
+  const double tsamp    = 0;
+  const double refdm    = 0;
+  const double period   = 0;
+  const double fch1     = 0;
+  const double foff     = 0;
   const double fchannel = 0;
 
-  const int telescope_id = 0;
-  const int machine_id = 0;
-  const int data_type = 0;
-  const int barycentric = 0;
+  const int telescope_id  = 0;
+  const int machine_id    = 0;
+  const int data_type     = 0;
+  const int barycentric   = 0;
   const int pulsarcentric = 0;
-  const int nbits = 8;
-  const int nsamples = 1048576;
-  const int nchans = 4096;
-  const int nifs = 0;
+  const int nbits         = 8;
+  const int nsamples      = 1048576;
+  const int nchans        = 4096;
+  const int nifs          = 0;
 
   const char FREQUENCY_START = '0';
-  const char FREQUENCY_END = '0';
+  const char FREQUENCY_END   = '0';
 
   const std::string rawdatafile = "unknown";
   const std::string source_name = "unknown";
@@ -163,7 +163,7 @@ int main() {
     std::cout << "Fail test: nchans" << std::endl;
     pass = false;
   }
-  
+
   if(meta.nifs() != nifs) {
     std::cout << "Fail test: nifs" << std::endl;
     pass = false;
@@ -179,7 +179,7 @@ int main() {
     pass = false;
   }
 
-  //Test result
+  // Test result
   if(pass) {
     std::cout << "test_filterbank_metadata_1 pass" << std::endl;
   }
@@ -187,6 +187,5 @@ int main() {
     std::cout << "test_filterbank_metadata_1 fail" << std::endl;
   }
 
-  
   return 0;
 }

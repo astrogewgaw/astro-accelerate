@@ -4,16 +4,15 @@
 namespace astroaccelerate {
 
 #ifdef __cplusplus
-  extern "C" {
+extern "C" {
 #endif
 
-    void help();
+void help();
 
 #ifdef __cplusplus
-  }
+}
 #endif
 
 } // namespace astroaccelerate
 
 #endif // ASTRO_ACCELERATE_AA_HOST_HELP_HPP
-

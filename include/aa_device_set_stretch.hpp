@@ -3,9 +3,12 @@
 
 namespace astroaccelerate {
 
-extern void set_stretch_gpu(cudaEvent_t event, cudaStream_t stream, int samps, float mean, float *d_input);
+extern void set_stretch_gpu(cudaEvent_t  event,
+                            cudaStream_t stream,
+                            int          samps,
+                            float        mean,
+                            float*       d_input);
 
 } // namespace astroaccelerate
-  
-#endif // ASTRO_ACCELERATE_AA_DEVICE_SET_STRETCH_HPP
 
+#endif // ASTRO_ACCELERATE_AA_DEVICE_SET_STRETCH_HPP
