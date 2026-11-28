@@ -104,6 +104,7 @@ aa_pipeline_api.hpp
 aa_pipeline_context.hpp
 aa_pipeline_generic.hpp
 aa_pipeline_runner.hpp
+aa_pipeline_scheduler.hpp
 aa_pipeline_stages.hpp
 aa_pipeline_wrapper_functions.hpp
 aa_presto_input.hpp
