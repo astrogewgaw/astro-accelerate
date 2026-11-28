@@ -67,6 +67,7 @@ src/aa_host_utilities.cpp
 src/aa_host_write_file.cpp
 src/aa_median.cpp
 src/aa_permitted_pipelines.cpp
+src/aa_pipeline_stages.cpp
 src/aa_pipeline_wrapper_functions.cpp
 src/aa_presto_input.cpp
 src/aa_py_analysis_plan.cpp

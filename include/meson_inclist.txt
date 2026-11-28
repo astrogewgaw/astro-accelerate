@@ -101,8 +101,10 @@ aa_permitted_pipelines.hpp
 aa_permitted_pipelines_generic.hpp
 aa_pipeline.hpp
 aa_pipeline_api.hpp
+aa_pipeline_context.hpp
 aa_pipeline_generic.hpp
 aa_pipeline_runner.hpp
+aa_pipeline_stages.hpp
 aa_pipeline_wrapper_functions.hpp
 aa_presto_input.hpp
 aa_py_analysis_plan.hpp
@@ -112,6 +114,7 @@ aa_py_filterbank_metadata.hpp
 aa_py_pipeline_api.hpp
 aa_py_sigproc_input.hpp
 aa_sigproc_input.hpp
+aa_staged_pipeline_runner.hpp
 aa_strategy.hpp
 aa_timelog.hpp
 aa_version.hpp
