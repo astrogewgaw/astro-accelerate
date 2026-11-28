@@ -77,6 +77,7 @@ src/aa_py_filterbank_metadata.cpp
 src/aa_py_pipeline_api.cpp
 src/aa_py_sigproc_input.cpp
 src/aa_sigproc_input.cpp
+src/aa_taskflow_pipeline.cpp
 src/aa_timelog.cpp
 src/aa_welcome_notice.cpp
 src/aa_zero_dm.cpp

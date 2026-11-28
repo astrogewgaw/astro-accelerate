@@ -1,6 +1,7 @@
 #ifndef ASTRO_ACCELERATE_AA_PIPELINE_API_HPP
 #define ASTRO_ACCELERATE_AA_PIPELINE_API_HPP
 
+#include <cstdlib>
 #include <iostream>
 #include <stdio.h>
 #include <memory>
@@ -19,6 +20,7 @@
 #include "aa_device_info.hpp"
 #include "aa_permitted_pipelines.hpp"
 #include "aa_permitted_pipelines_generic.hpp"
+#include "aa_taskflow_pipeline.hpp"
 
 #include "aa_log.hpp"
 
@@ -601,23 +603,49 @@ namespace astroaccelerate {
 				fdas_enable_output_list = true;
 			}
 
-			// All requested components are executed by aa_permitted_pipelines_generic,
-			// which checks the requested components and options at runtime.
-			//Launching generic pipeline which would call components from a permitted pipeline
-			m_runner = std::unique_ptr<aa_permitted_pipelines_generic>(new aa_permitted_pipelines_generic(
-					m_requested_pipeline,
-					m_pipeline_options, 
-					m_ddtr_strategy, 
-					m_analysis_strategy, 
-					m_periodicity_strategy, 
-					m_fdas_strategy, 
-					m_jerk_strategy, 
-					fdas_enable_custom_fft, 
-					fdas_enable_inbin, 
-					fdas_enable_norm, 
-					fdas_enable_output_ffdot_plan, 
-					fdas_enable_output_list, 
-					ptr_data_in));
+			// All requested components are executed by one runner, which checks the
+			// requested components and options at runtime. By default the stages are
+			// run through a Taskflow task graph (aa_taskflow_pipeline). Setting the
+			// environment variable AA_PIPELINE_RUNNER=legacy selects the sequential
+			// aa_permitted_pipelines_generic instead; both produce the same results.
+			const char *runner_env = std::getenv("AA_PIPELINE_RUNNER");
+			if (runner_env != nullptr && std::string(runner_env) == "legacy") {
+				LOG(log_level::notice, "Using the sequential pipeline runner (AA_PIPELINE_RUNNER=legacy).");
+				m_runner = std::unique_ptr<aa_pipeline_runner>(new aa_permitted_pipelines_generic(
+						m_requested_pipeline,
+						m_pipeline_options,
+						m_ddtr_strategy,
+						m_analysis_strategy,
+						m_periodicity_strategy,
+						m_fdas_strategy,
+						m_jerk_strategy,
+						fdas_enable_custom_fft,
+						fdas_enable_inbin,
+						fdas_enable_norm,
+						fdas_enable_output_ffdot_plan,
+						fdas_enable_output_list,
+						ptr_data_in));
+			}
+			else {
+				if (runner_env != nullptr && std::string(runner_env) != "taskflow") {
+					LOG(log_level::warning, "Unknown AA_PIPELINE_RUNNER value '" + std::string(runner_env) + "', using the Taskflow pipeline runner.");
+				}
+				LOG(log_level::notice, "Using the Taskflow pipeline runner.");
+				m_runner = std::unique_ptr<aa_pipeline_runner>(new aa_taskflow_pipeline(
+						m_requested_pipeline,
+						m_pipeline_options,
+						m_ddtr_strategy,
+						m_analysis_strategy,
+						m_periodicity_strategy,
+						m_fdas_strategy,
+						m_jerk_strategy,
+						fdas_enable_custom_fft,
+						fdas_enable_inbin,
+						fdas_enable_norm,
+						fdas_enable_output_ffdot_plan,
+						fdas_enable_output_list,
+						ptr_data_in));
+			}
 			bool is_pipeline_set_to_runner = true;
 
 			
@@ -665,11 +693,9 @@ namespace astroaccelerate {
 			 * the base class must provide a method for it.
 			 */
 			if (pipeline_ready && m_runner->setup()) {
-				aa_pipeline_runner::status status_code;
-				while (m_runner->next(status_code)) {
-					LOG(log_level::notice, "Pipeline running over next chunk.");
-				}
-				
+				aa_pipeline_runner::status status_code = aa_pipeline_runner::status::finished;
+				m_runner->run_all(status_code);
+
 				if(status_code==aa_pipeline_runner::status::error){
 					LOG(log_level::notice, "Pipeline cannot proceed due to error.");
 					return false;

@@ -117,6 +117,7 @@ aa_py_sigproc_input.hpp
 aa_sigproc_input.hpp
 aa_staged_pipeline_runner.hpp
 aa_strategy.hpp
+aa_taskflow_pipeline.hpp
 aa_timelog.hpp
 aa_version.hpp
 aa_welcome_notice.hpp

@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <iostream>
 #include <fstream>
+#include <mutex>
 #include "aa_log.hpp"
 
 namespace astroaccelerate {
@@ -26,17 +27,22 @@ class TimeLog{
 
 		// adding new component with subcomponent. If it exists then just increase the time.
                 void adding(std::string component, std::string sub_component, double time){
-                        ret = pattern.insert(make_pair(make_pair(component,sub_component), time));
+                        // pattern is shared by all instances and may be updated from
+                        // pipeline worker threads, so access is serialised.
+                        std::lock_guard<std::mutex> lock(pattern_mutex);
+                        ret_maptype ret = pattern.insert(make_pair(make_pair(component,sub_component), time));
                         if (ret.second == false){
                                 ret.first->second += time;
                         }
                 };
 
 		maptype pat(){
+			std::lock_guard<std::mutex> lock(pattern_mutex);
 			return pattern;
 		}
 
                 void print_to_file(){
+			std::lock_guard<std::mutex> lock(pattern_mutex);
 			time_file.open("time.log", std::ofstream::out);
                         for (const auto &pair : pattern){
 				time_file << pair.first.first << " " << pair.first.second << " " << pair.second << '\n';
@@ -46,6 +52,7 @@ class TimeLog{
                 }
 
 		void print(){
+			std::lock_guard<std::mutex> lock(pattern_mutex);
 			LOG(log_level::notice,"--------------------------------------------------------------");
 			LOG(log_level::notice,"Summary of the times for each component and subcomponent [ms]:")
 			for (const auto &pair : pattern){
@@ -55,6 +62,7 @@ class TimeLog{
 		}
 		
 		void print(float processed_telescope_time){
+			std::lock_guard<std::mutex> lock(pattern_mutex);
 			LOG(log_level::notice,"--------------------------------------------------------------");
 			LOG(log_level::notice,"Summary of the times for each component and subcomponent [ms]:")
 			double max_time = 0;
@@ -73,7 +81,7 @@ class TimeLog{
         private:
 		std::ofstream time_file;
 		static maptype pattern;
-                ret_maptype ret;
+		static std::mutex pattern_mutex;
 };
 
 } // namespace astroaccelerate

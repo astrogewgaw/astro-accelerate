@@ -58,6 +58,20 @@ namespace astroaccelerate {
 			return false;
 		}
 
+		/**
+		 * \brief Run all remaining steps of the pipeline.
+		 * \details The default implementation calls next(status_code) until it returns false.
+		 * \details Derived classes may override it, e.g. to run all steps as a single task graph.
+		 * \returns The return value of the last step (false unless a step asked to stop early).
+		 */
+		virtual bool run_all(aa_pipeline_runner::status &status_code) {
+			bool return_value = true;
+			while ((return_value = next(status_code))) {
+				LOG(log_level::notice, "Pipeline running over next chunk.");
+			}
+			return return_value;
+		}
+
                 virtual bool next(std::vector<analysis_output> &, aa_pipeline_runner::status &status_code) {
                         LOG(log_level::error, "The selected operation is not supported on this pipeline.");
                         status_code = aa_pipeline_runner::status::finished;

@@ -2,4 +2,5 @@
 
 namespace astroaccelerate{
 	TimeLog::maptype TimeLog::pattern;
+	std::mutex TimeLog::pattern_mutex;
 }
