@@ -56,7 +56,7 @@
 namespace astroaccelerate {
 
 	/**
-	* \class aa_permitted_pipelines_5 aa_permitted_pipelines_5.hpp "include/aa_permitted_pipelines_5.hpp"
+	* \class aa_permitted_pipelines_generic aa_permitted_pipelines_generic.hpp "include/aa_permitted_pipelines_generic.hpp"
 	* \brief Templated class to run dedispersion and analysis and periodicity and acceleration.
 	* \details The class is templated over the zero_dm_type (aa_pipeline::component_option::zero_dm or aa_pipeline::component_option::zero_dm_with_outliers).
 	* \author AstroAccelerate team.
@@ -595,7 +595,7 @@ namespace astroaccelerate {
 		/**
 		* \brief Run the pipeline by processing the next time chunk of data.
 		* \details Process any flags for dumping output or providing it back to the user.
-		* \details aa_permitted_pipelines_5 does not return intermediate data.
+		* \details aa_permitted_pipelines_generic does not return intermediate data.
 		* \details If this is required, then optional parameters can be passed as arguments which would contain periodicity and acceleration output.
 		* \details Since it is the pipelines perogative to decide when periodicity and acceleration are run, the user is responsible for checking when these objects were actually modified by the pipeline.
 		* \details The user is expected to keep calling run_pipeline until it returns false.

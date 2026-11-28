@@ -98,15 +98,6 @@ aa_periodicity_candidates.hpp
 aa_periodicity_plan.hpp
 aa_periodicity_strategy.hpp
 aa_permitted_pipelines.hpp
-aa_permitted_pipelines_0.hpp
-aa_permitted_pipelines_1.hpp
-aa_permitted_pipelines_2.hpp
-aa_permitted_pipelines_3.hpp
-aa_permitted_pipelines_3_0.hpp
-aa_permitted_pipelines_4.hpp
-aa_permitted_pipelines_4_0.hpp
-aa_permitted_pipelines_5.hpp
-aa_permitted_pipelines_5_0.hpp
 aa_permitted_pipelines_generic.hpp
 aa_pipeline.hpp
 aa_pipeline_api.hpp

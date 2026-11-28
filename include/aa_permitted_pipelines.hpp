@@ -2,9 +2,6 @@
 #define ASTRO_ACCELERATE_AA_PERMITTED_PIPELINES_HPP
 
 #include "aa_pipeline.hpp"
-#include "aa_permitted_pipelines.hpp"
-#include "aa_permitted_pipelines_0.hpp"
-#include "aa_permitted_pipelines_1.hpp"
 
 namespace astroaccelerate {
 
