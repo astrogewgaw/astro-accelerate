@@ -3,10 +3,12 @@ project('astroaccelerate', 'cpp', 'cuda',
         version: '1.3.1')
 
 # Basic setup -- We should be able to just add
-#    default_options: ['debug=true', 'cpp_std=c++17']
-# to the project() call, but nvcc does not appear to get these passed on
+#    default_options: ['debug=true', 'cpp_std=c++20']
+# to the project() call, but nvcc does not appear to get these passed on.
+# Host code is C++20 because Taskflow 4 requires it; device code stays at C++17.
 buildtype = 'debug'
-add_project_arguments(['-g', '-std=c++17'], language : ['cpp', 'cuda'])
+add_project_arguments(['-g', '-std=c++20'], language : ['cpp'])
+add_project_arguments(['-g', '-std=c++17'], language : ['cuda'])
 
 
 # Load list of files to compile into shared object
@@ -18,18 +20,19 @@ srcs = fs.read('meson_srclist.txt').strip().split('\n')
 # Dependencies: CUDA
 cuda_dep = dependency('cuda', version : '>=11', modules : ['cudart', 'cufft', 'curand'])
 openmp_dep = dependency('openmp')
+taskflow_dep = dependency('Taskflow', version : '>=4.0', method : 'cmake')
 
 # Build library (libastroaccelerate)
 astroac_lib = library('astroaccelerate', srcs,              
                      include_directories: ['src', 'include'],
-                     dependencies: [cuda_dep, openmp_dep],
+                     dependencies: [cuda_dep, openmp_dep, taskflow_dep],
                      install: true
                     )
                     
 # Build executable (astro-accelerate)
 astroac_exe = executable('astro-accelerate', 'src/aa_main.cpp',
                 include_directories: ['src', 'include'],
-                dependencies: [cuda_dep, openmp_dep],
+                dependencies: [cuda_dep, openmp_dep, taskflow_dep],
                 link_with: astroac_lib,
                 install: true
                 )

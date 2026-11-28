@@ -41,7 +41,9 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(JoinPaths)
 
 # Language standards
-set(CMAKE_CXX_STANDARD 17)
+# Host code is C++20 because Taskflow 4 requires it. Device code stays at
+# C++17; Taskflow headers are only included from host (.cpp) sources.
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_CUDA_STANDARD 17)
@@ -83,6 +85,13 @@ endif()
 # Dependencies
 find_package(CUDAToolkit REQUIRED)
 find_package(OpenMP REQUIRED COMPONENTS CXX)
+# Taskflow's version file only accepts an exact minor version match, so
+# check the major version by hand.
+find_package(Taskflow REQUIRED)
+if(Taskflow_VERSION VERSION_LESS 4.0)
+	message(FATAL_ERROR "-- Taskflow 4.0 or newer is required, found ${Taskflow_VERSION}")
+endif()
+message("-- INFO: Taskflow found: ${Taskflow_DIR} (version ${Taskflow_VERSION})")
 
 # Values used by the configured version header
 set(CUDA_VERSION_MAJOR ${CUDAToolkit_VERSION_MAJOR})
@@ -131,6 +140,7 @@ target_link_libraries(astroaccelerate_options INTERFACE
 	CUDA::cufft
 	CUDA::curand
 	OpenMP::OpenMP_CXX
+	Taskflow::Taskflow
 )
 # nvcc does not accept the host OpenMP flag directly
 target_compile_options(astroaccelerate_options INTERFACE
