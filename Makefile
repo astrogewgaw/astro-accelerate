@@ -11,7 +11,9 @@ BUILD_DIR	:=./obj/
 ASTROLIB_DIR	:=./
 SRC_DIR		:= src/
 
-CPP_FILES := $(wildcard src/*.cpp)
+# src/aa_main.cpp contains main() of the standalone executable and is not part of the library
+MAIN_FILE := src/aa_main.cpp
+CPP_FILES := $(filter-out $(MAIN_FILE),$(wildcard src/*.cpp))
 CU_FILES := ${wildcard src/*.cu}
 OBJ_FILES := $(addprefix obj/,$(notdir $(CPP_FILES:.cpp=.o))) $(addprefix obj/,$(notdir $(CU_FILES:.cu=.o)))
 EXAMPLES_FILES := examples_dedispersion examples_periodicity examples_dedispersion_and_analysis examples_filterbank_dedispersion
@@ -20,7 +22,10 @@ CXXFLAGS	:= -O3
 LDFLAGS		= `root-config --libs`
 COMPILEJOBS	= astro-accelerate
 HEADERS		= include/*.hpp include/*.cuh
-INCLUDE		= -Iinclude
+# Taskflow (header-only, https://github.com/taskflow/taskflow) is required.
+# Set TASKFLOW_INCLUDE to the directory that contains taskflow/taskflow.hpp.
+TASKFLOW_INCLUDE	?= /usr/local/include
+INCLUDE		= -Iinclude -I$(TASKFLOW_INCLUDE)
 
 # CUDA code generation flags
 GENCODE_SM35	:= -gencode arch=compute_35,code=sm_35 # Kepler
@@ -50,11 +55,12 @@ all:	MAKE_OBJ_FOLDER ${LIBJOBS} ${COMPILEJOBS} ${EXAMPLES_FILES}
 
 $(BUILD_DIR)%.o :	${SRC_DIR}%.cu
 			@echo Compiling $@ ...
-			nvcc $(NVCCFLAGS) -c -o $@ $<
+			nvcc $(NVCCFLAGS) -std=c++17 -c -o $@ $<
 
+# Host code is C++20 because Taskflow 4 requires it.
 $(BUILD_DIR)%.o :	${SRC_DIR}%.cpp
 			@echo Compiling $@ ...
-			nvcc $(NVCCFLAGS) -c -o $@ $<
+			nvcc $(NVCCFLAGS) -std=c++20 -c -o $@ $<
 
 MAKE_OBJ_FOLDER :
 			mkdir -p obj/
@@ -63,8 +69,8 @@ libastroaccelerate.a: ${OBJ_FILES}
 			@echo Making static library libastroaccelerate.a
 			ar rcs libastroaccelerate.a $(OBJ_FILES)
 
-astro-accelerate: libastroaccelerate.a
-			nvcc -o astro-accelerate $(OBJ_FILES) -L$(ASTROLIB_DIR) -lastroaccelerate -L${LIB} $(NVCCFLAGS)
+astro-accelerate: libastroaccelerate.a $(BUILD_DIR)aa_main.o
+			nvcc -o astro-accelerate $(BUILD_DIR)aa_main.o $(OBJ_FILES) -L$(ASTROLIB_DIR) -lastroaccelerate -L${LIB} $(NVCCFLAGS)
 
 examples_dedispersion: libastroaccelerate.a
 			nvcc -o examples_dedispersion ./examples/src/dedispersion.cpp -L$(ASTROLIB_DIR) -lastroaccelerate -L${LIB} $(NVCCFLAGS)
