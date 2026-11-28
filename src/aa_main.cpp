@@ -9,7 +9,7 @@
  * Please refer to the README.md included in the repository for instructions on
  * how to use the standalone version of AstroAccelerate.
  *
- * Please refer to the MANUAL.md included in the repoistory for instructions on
+ * Please refer to the MANUAL.md included in the repository for instructions on
  * how to use the AstroAccelerate API in your own code.
  *
  * Please refer to the Developers Guide in CONTRIBUTING.md for instructions on
@@ -45,20 +45,16 @@ int main(int argc, char* argv[]) {
 
   aa_ddtr_plan ddtr_plan;
   std::string  file_path;
-  // aa_config_flags contains values like sigma_cutoff, card_id, but also rfi
-  // which should be pipeline option. It also contain vector of user_debug
-  // enumerator which should be independent. aa_config_flags user_flags = { 0.0,
-  // 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false,
-  // std::vector<aa_pipeline::debug>() };
+  // Settings read from the input file (sigma cutoff, card id, host RFI, ...).
+  // TODO: options such as rfi belong in pipeline_options.
   aa_config_flags user_flags;
-  // pipeline options is a set of options for the pipeline like: zero_dm,
-  // output_dmt, candidate_algorithm which should be handled better
+  // Component options of the pipeline, e.g. zero_dm, output_dmt.
   aa_pipeline::pipeline_option pipeline_options;
-  // aa_config takes all argument as reference which is extremely confusing
-  // while still returning something. Must change to pointers and return nothing
+  // Parse the input file. setup() fills ddtr_plan, user_flags,
+  // pipeline_options and file_path, and returns the requested components.
+  // TODO: return the results instead of filling reference arguments.
   aa_pipeline::pipeline pipeline = cli_configuration.setup(
       ddtr_plan, user_flags, pipeline_options, file_path);
-  // pipeline_options.insert(aa_pipeline::component_option::timelog_export_to_file);
   LOG(log_level::notice, "File path " + file_path);
   LOG(log_level::notice, "-----------------------------------");
   LOG(log_level::notice, "Pipeline components:");
@@ -84,11 +80,8 @@ int main(int argc, char* argv[]) {
   int            device = user_flags.selected_card_id;
   aa_device_info selected_device(device);
 
-  // Why this is here we have already configured the pipeline? Not used later
-  // delete? aa_config configuration(pipeline);   // Set the pipeline and other
-  // run settings that would come from an input_file
-
-  // Move this to pipeline
+  // Host RFI reduction on the input data.
+  // TODO: make this a pipeline component option.
   if(user_flags.rfi == 1) {
     LOG(log_level::notice,
         "Performing host RFI reduction. This feature is experimental.");
@@ -97,7 +90,8 @@ int main(int argc, char* argv[]) {
         filterbank_datafile.input_buffer_modifiable());
   }
 
-  // What is this doing
+  // The pipeline API owns the plans and strategies of all requested
+  // components and runs the pipeline. The input data is not copied.
   aa_pipeline_api<unsigned short> pipeline_manager(
       pipeline, // list of components
       pipeline_options,
@@ -105,8 +99,7 @@ int main(int argc, char* argv[]) {
       filterbank_datafile.input_buffer().data(),
       selected_device);
 
-  // MSD baseline noise should be moved to new component which would be
-  // candidate selection
+  // TODO: MSD baseline noise belongs in a candidate selection component.
   bool msd_baseline_noise = false;
   if(pipeline_options.find(aa_pipeline::component_option::msd_baseline_noise) !=
      pipeline_options.end()) {
@@ -115,22 +108,19 @@ int main(int argc, char* argv[]) {
 
   ddtr_plan.set_enable_msd_baseline_noise(msd_baseline_noise);
 
-  // adding custom bandpass for zero_dm filtering.
-  // if used does not provide custom bandpass a default value is used
-  // std::vector<float> custom_bandpass_normalization;
-  // custom_bandpass_normalization.resize(filterbank_metadata.nchans(), 127.5);
-  // ddtr_plan.bind_bandpass_normalization(custom_bandpass_normalization.data(),
-  // custom_bandpass_normalization.size());
+  // A custom bandpass for zero-DM filtering can be supplied with
+  // ddtr_plan.bind_bandpass_normalization(data, nchans); otherwise a default
+  // bandpass is used.
 
   if(pipeline_manager.bind(ddtr_plan)) {
     LOG(log_level::notice, "ddtr_plan bound successfully.");
   }
   else {
     LOG(log_level::error, "Could not bind ddtr_plan.");
-    //    return 0;
   }
 
-  // Same here move this into independent component
+  // Candidate selection for single pulse search.
+  // TODO: move into an independent candidate selection component.
   aa_analysis_plan::selectable_candidate_algorithm candidate_algorithm =
       aa_analysis_plan::selectable_candidate_algorithm::peak_find;
   if(user_flags.candidate_algorithm == 1) {
@@ -158,8 +148,8 @@ int main(int argc, char* argv[]) {
   }
 
   if(pipeline.find(aa_pipeline::component::periodicity) != pipeline.end()) {
-    // If these settings come from the input_file, then move them into aa_config
-    // to be read from the file.
+    // Fixed periodicity settings.
+    // TODO: read these from the input file through aa_config.
     int                 harmonic_sum_algorithm            = 1; // Greedy
     bool                enable_scalloping_loss_mitigation = false;
     bool                enable_interbinning               = true;
@@ -219,11 +209,8 @@ int main(int argc, char* argv[]) {
             std::to_string(ddtr_plan.user_dm(i).outBin));
   }
 
-  // Way to general pipeline is probably to send list of required components aka
-  // 'pipeline'
-
-  // Validate if all Plans and Strategies are valid and ready to run
-  // Optional: Add throw catch to force user to check their settings
+  // Check that all plans were bound and all strategies are valid. ready() also
+  // creates the pipeline runner.
   if(pipeline_manager.ready()) {
     LOG(log_level::notice, "Pipeline is ready.");
   }
@@ -231,7 +218,9 @@ int main(int argc, char* argv[]) {
     LOG(log_level::notice, "Pipeline is not ready.");
   }
 
-  // Run the pipeline
+  // Run the whole pipeline. With the default runner all stages are executed
+  // as a single Taskflow task graph; ready() logs which runner was selected
+  // (AA_PIPELINE_RUNNER=legacy selects the sequential runner).
   if(pipeline_manager.run()) {
     LOG(log_level::notice, "The pipeline finished successfully.");
     if(pipeline.find(aa_pipeline::component::periodicity) != pipeline.end()) {
