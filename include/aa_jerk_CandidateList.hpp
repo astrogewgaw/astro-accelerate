@@ -1,6 +1,12 @@
 #ifndef ASTRO_ACCELERATE_A_JERK_CANDIDATELIST_HPP
 #define ASTRO_ACCELERATE_A_JERK_CANDIDATELIST_HPP
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <cuda_runtime.h>
+#include <vector>
+
 namespace astroaccelerate {
 	
 	struct JERK_Candidate {

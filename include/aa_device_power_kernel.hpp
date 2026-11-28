@@ -1,6 +1,8 @@
 #ifndef ASTRO_ACCELERATE_AA_DEVICE_POWER_KERNEL_HPP
 #define ASTRO_ACCELERATE_AA_DEVICE_POWER_KERNEL_HPP
 
+#include <cufft.h>
+
 namespace astroaccelerate {
 
   /** \brief Kernel wrapper function for power_kernel kernel function. */

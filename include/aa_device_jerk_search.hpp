@@ -1,6 +1,8 @@
 #ifndef ASTRO_ACCELERATE_AA_DEVICE_JERK_SEARCH_HPP
 #define ASTRO_ACCELERATE_AA_DEVICE_JERK_SEARCH_HPP
 
+#include "aa_jerk_strategy.hpp"
+
 namespace astroaccelerate {
 
   /** \brief Function that performs analysis component on the GPU. */  

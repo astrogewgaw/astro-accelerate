@@ -1,6 +1,8 @@
 #ifndef ASTRO_ACCELERATE_AA_HOST_BIN_HPP
 #define ASTRO_ACCELERATE_AA_HOST_BIN_HPP
 
+#include <stddef.h>
+
 namespace astroaccelerate {
 
   /** \brief Performs binning on the host. */

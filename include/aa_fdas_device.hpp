@@ -4,7 +4,6 @@
 #include <cufft.h>
 #include <stdio.h>
 #include <cuda_runtime.h>
-#include "aa_fdas_device.hpp"
 #include "aa_params.hpp"
 
 namespace astroaccelerate {

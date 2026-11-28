@@ -1,6 +1,8 @@
 #ifndef ASTRO_ACCELERATE_AA_HOST_EXPORT_HPP
 #define ASTRO_ACCELERATE_AA_HOST_EXPORT_HPP
 
+#include <stddef.h>
+
 namespace astroaccelerate {
 
   extern void Export_DD_data(int range, float ***output_buffer, size_t max_nTimesamples, int *ndms, int *inBin, const char *base_filename, int *ranges_to_export, int DMs_per_file);

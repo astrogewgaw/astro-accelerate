@@ -1,5 +1,11 @@
 #ifndef ASTRO_ACCELERATE_AA_PERIODICITY_CANDIDATES_HPP
 #define ASTRO_ACCELERATE_AA_PERIODICITY_CANDIDATES_HPP
+
+#include <stdlib.h>
+#include <vector>
+#include <cuda_runtime.h>
+#include "aa_log.hpp"
+
 #include <stdio.h>
 #include <string.h>
 

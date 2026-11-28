@@ -1,6 +1,8 @@
 #ifndef ASTRO_ACCELERATE_AA_FDAS_UTIL_HPP
 #define ASTRO_ACCELERATE_AA_FDAS_UTIL_HPP
 
+#include <vector_types.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <errno.h>

@@ -1,6 +1,8 @@
 #ifndef ASTRO_ACCELERATE_AA_DEVICE_ANALYSIS_HPP
 #define ASTRO_ACCELERATE_AA_DEVICE_ANALYSIS_HPP
 
+#include <vector>
+
 namespace astroaccelerate {
 
   /**

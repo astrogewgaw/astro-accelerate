@@ -1,6 +1,8 @@
 #ifndef ASTRO_ACCELERATE_AA_JERK_PLAN_HPP
 #define ASTRO_ACCELERATE_AA_JERK_PLAN_HPP
 
+#include <stdint.h>
+
 #include <stdio.h>
 
 // NOTES:

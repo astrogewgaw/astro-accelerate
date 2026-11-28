@@ -1,6 +1,8 @@
 #ifndef ASTRO_ACCELERATE_AA_HOST_INFO_HPP
 #define ASTRO_ACCELERATE_AA_HOST_INFO_HPP
 
+#include <stddef.h>
+
 #include <sys/sysinfo.h>
 
 namespace astroaccelerate {

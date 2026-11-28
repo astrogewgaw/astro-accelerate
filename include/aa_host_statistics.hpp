@@ -1,6 +1,8 @@
 #ifndef ASTRO_ACCELERATE_AA_HOST_STATISTICS_HPP
 #define ASTRO_ACCELERATE_AA_HOST_STATISTICS_HPP
 
+#include <cuda_runtime.h>
+
 namespace astroaccelerate {
 
   /** \brief Function that prints statistics as provided to it. */

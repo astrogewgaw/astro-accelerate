@@ -1,6 +1,8 @@
 #ifndef ASTRO_ACCELERATE_AA_HOST_STRATAGY_HPP
 #define ASTRO_ACCELERATE_AA_HOST_STRATAGY_HPP
 
+#include <stddef.h>
+
 namespace astroaccelerate {
 
   /**

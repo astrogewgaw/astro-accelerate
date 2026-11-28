@@ -1,6 +1,9 @@
 #ifndef ASTRO_ACCELERATE_AA_FDAS_STRATEGY_HPP
 #define ASTRO_ACCELERATE_AA_FDAS_STRATEGY_HPP
 
+#include "aa_log.hpp"
+#include "aa_params.hpp"
+
 #include <stdio.h>
 
 #include "aa_strategy.hpp"
