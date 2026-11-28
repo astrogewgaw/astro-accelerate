@@ -28,7 +28,7 @@ AstroAccelerate supported CUDA&reg; SDK status
 | 10.0        | N               |
 
 AstroAccelerate supported build system versions
-* AstroAccelerate can be compiled via `make` or via `CMake` (> 2.6.0) which then generates a Makefile that can be used to create the shared object library and an executable which links against the library.
+* AstroAccelerate can be compiled via `CMake` (3.24 or newer) or `Meson`, which create the shared object library and an executable which links against the library. The pipeline requires the header-only [Taskflow](https://github.com/taskflow/taskflow) library (4.0 or newer).
 
 AstroAccelerate supported compilers
 * The compiler for all device code is [nvcc](https://docs.nvidia.com/cuda/cuda-compiler-driver-nvcc/index.html).
@@ -79,7 +79,20 @@ When `bind`ing the `plan`, the API `bind` call will return a boolean to indicate
 
 All `strategy` objects have a `ready` state associated to them. All `strategy` objects must have a ready state set to `true` or else the API will not run the pipeline. The ready state of any strategy can be queried using the object's `ready()` method. Furthermore, the `aa_pipeline_api`'s `ready()` method will check whether all plan objects were supplied and whether all strategy objects are ready.
 
-The `aa_pipeline_api` offers a `run()` method, which will run the pipeline end-to-end.
+The `aa_pipeline_api` offers a `run()` method, which will run the pipeline end-to-end, and a `run(status)` method, which runs one step of the pipeline (one time chunk and DM range, or one component after dedispersion) per call and reports an `aa_pipeline_runner::status` (`has_more`, `finished_component`, `finished` or `error`).
+
+### Pipeline runners
+The pipeline is split into stages (`include/aa_pipeline_stages.hpp`), such as loading a time chunk, zero-DM filtering, corner turn, dedispersion of one DM range, copying the dedispersed data to the host, single pulse search, periodicity search, FDAS and jerk search. The stages operate on a shared `aa_pipeline_context`.
+
+By default the stages are executed by `aa_taskflow_pipeline`, which expresses the pipeline as a [Taskflow](https://github.com/taskflow/taskflow) task graph (`include/aa_pipeline_scheduler.hpp`). `run(status)` executes one step of the graph, while `run()` executes all remaining steps as a single graph execution. The stages run on a Taskflow worker thread which is bound to the CUDA device that was selected when the pipeline started. The order of the stages is the same as in the previous sequential implementation, so results are identical.
+
+The sequential implementation, `aa_permitted_pipelines_generic`, is still available and can be selected at run time by setting the environment variable
+
+    AA_PIPELINE_RUNNER=legacy
+
+before running the pipeline (the value `taskflow` selects the default). This is intended for comparing the two runners.
+
+The task graph can be written in GraphViz format with `aa_taskflow_pipeline::dump_graph()`.
 
 There is a complete end-to-end example of using the API in `include/aa_pipeline_generic.hpp`.
 

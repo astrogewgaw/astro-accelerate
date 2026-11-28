@@ -86,11 +86,15 @@ where `X` is a non-negative integer number which corresponds to the ID number of
 
 Software Pre-Requisites
 ===
-CUDA: CUDA 8.0 (see https://developer.nvidia.com/cuda-downloads)
+CUDA: CUDA 11.0 or newer, CUDA 12.x recommended (see https://developer.nvidia.com/cuda-downloads). CUDA 13 no longer supports GPU architectures older than 7.5; use `-DCUDA_ARCH` to select supported architectures with CUDA 13.
 
-C/C++ (version): As supported and required by CUDA.
+C/C++ (version): Device code is compiled as C++17, host code as C++20.
 
-Compiler: As supported by CUDA, but requiring also [OpenMP](https://www.openmp.org) support (compiler support can be found [here](https://www.openmp.org/resources/openmp-compilers-tools/)).
+Compiler: A host compiler supported by your CUDA version with C++20 and [OpenMP](https://www.openmp.org) support (for example GCC 10 or newer; compiler support for OpenMP can be found [here](https://www.openmp.org/resources/openmp-compilers-tools/)).
+
+Build system: [CMake](https://cmake.org) 3.24 or newer (or [Meson](https://mesonbuild.com)).
+
+[Taskflow](https://github.com/taskflow/taskflow): version 4.0 or newer. Taskflow is header-only and is used to run the pipeline stages as a task graph. It is found through its CMake package configuration (for example installed from conda-forge, `conda install -c conda-forge taskflow`, or from source); pass `-DTaskflow_DIR=/path/to/lib/cmake/Taskflow` or `-DCMAKE_PREFIX_PATH=/path/to/prefix` to CMake if it is installed in a non-standard location.
 
 Creating An Input Configuration File
 ===
@@ -226,6 +230,10 @@ To run using the default Makefile, simply type
 
     make
 
+If Taskflow is not installed in `/usr/local/include`, pass its include directory, for example
+
+    make TASKFLOW_INCLUDE=/path/to/include
+
 To configure the build system using CMake, create a `build` directory
 
     mkdir build
@@ -241,6 +249,8 @@ run CMake
 The CUDA architecture can be specified with the `-DCUDA_ARCH` flag. For example, for architecture `7.0`, do
 
     cmake -DCUDA_ARCH="7.0" ../
+
+Several architectures can be separated by semicolons (for example `-DCUDA_ARCH="7.5;8.6"`), `native` builds for the GPUs in the build machine, and the default `ALL` builds for architectures 5.0 to 9.0.
 
 The software can then be compiled using the generated Makefile. To do so, simply type
 
