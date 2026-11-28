@@ -4,7 +4,7 @@
 #define ASTRO_ACCELERATE_AA_DEVICE_PEAK_FIND_HPP
 
 #include <vector>
-#include <npp.h>
+#include <cuda_runtime.h>
 
 #include "aa_params.hpp"
 #include "aa_device_peak_find_kernel.hpp"
