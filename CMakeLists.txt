@@ -85,7 +85,7 @@ endif()
 # Dependencies
 find_package(CUDAToolkit REQUIRED)
 find_package(OpenMP REQUIRED COMPONENTS CXX)
-# Third-party libraries (Taskflow, spdlog, toml++, ...), see cmake/Dependencies.cmake
+# Third-party libraries (Taskflow, spdlog, toml++, CLI11), see cmake/Dependencies.cmake
 include(cmake/Dependencies.cmake)
 
 # Values used by the configured version header
@@ -159,7 +159,7 @@ set_target_properties(astroaccelerate PROPERTIES
 
 # Standalone executable to link against CUDA library
 add_executable(${PROJECT_NAME} src/aa_main.cpp)
-target_link_libraries(${PROJECT_NAME} PRIVATE astroaccelerate)
+target_link_libraries(${PROJECT_NAME} PRIVATE astroaccelerate CLI11::CLI11)
 
 install(TARGETS ${PROJECT_NAME} astroaccelerate astroaccelerate_options EXPORT ${PROJECT_NAME}Config
 	ARCHIVE DESTINATION lib

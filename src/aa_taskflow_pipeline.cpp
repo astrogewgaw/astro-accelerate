@@ -198,9 +198,13 @@ bool aa_taskflow_pipeline::run_all(aa_pipeline_runner::status& status_code) {
   return return_value;
 }
 
-void aa_taskflow_pipeline::dump_graph(std::ostream& os) {
-  if(m_impl)
-    m_impl->m_scheduler.dump(os);
+bool aa_taskflow_pipeline::dump_graph(std::ostream& os) {
+  // The graph is built from the requested components; make sure the flags
+  // are set even if setup() has not run yet.
+  if(!m_impl)
+    aa_pipeline_stages::set_pipeline_flags(m_ctx);
+  scheduler().m_scheduler.dump(os);
+  return true;
 }
 
 } // namespace astroaccelerate

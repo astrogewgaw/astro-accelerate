@@ -23,6 +23,7 @@ openmp_dep = dependency('openmp')
 taskflow_dep = dependency('Taskflow', version : '>=4.0', method : 'cmake')
 spdlog_dep = dependency('spdlog', version : '>=1.17.0')
 tomlplusplus_dep = dependency('tomlplusplus', version : '>=3.5.1')
+cli11_dep = dependency('CLI11', version : '>=2.7.2')
 
 # Build library (libastroaccelerate)
 astroac_lib = library('astroaccelerate', srcs,              
@@ -36,7 +37,7 @@ astroac_exe = executable('astro-accelerate', 'src/aa_main.cpp',
                 include_directories: ['src', 'include'],
                 # spdlog is used by the library only; listed so that its
                 # location is known when linking against the library.
-                dependencies: [cuda_dep, openmp_dep, taskflow_dep, spdlog_dep],
+                dependencies: [cuda_dep, openmp_dep, taskflow_dep, spdlog_dep, cli11_dep],
                 link_with: astroac_lib,
                 install: true
                 )

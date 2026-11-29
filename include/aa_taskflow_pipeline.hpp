@@ -52,10 +52,11 @@ public:
 
   /**
    * \brief Write the task graph in GraphViz format.
-   * \details The graph is created by the first call of next() or run_all(),
-   * after setup(); before that nothing is written.
+   * \details The graph depends only on the requested components, so it can
+   * be written before the pipeline runs.
+   * \returns true (the graph is always available).
    */
-  void dump_graph(std::ostream& os);
+  bool dump_graph(std::ostream& os);
 
 private:
   class impl;

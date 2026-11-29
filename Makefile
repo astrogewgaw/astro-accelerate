@@ -39,7 +39,10 @@ SPDLOG_LIBS		?= -lspdlog
 # toml++ (header-only, https://github.com/marzer/tomlplusplus):
 # set TOMLPLUSPLUS_INCLUDE to the directory that contains toml++/toml.hpp.
 TOMLPLUSPLUS_INCLUDE	?= /usr/local/include
-INCLUDE		= -Iinclude -I$(TASKFLOW_INCLUDE) -I$(SPDLOG_INCLUDE) $(SPDLOG_CFLAGS) -I$(TOMLPLUSPLUS_INCLUDE)
+# CLI11 (header-only, https://github.com/CLIUtils/CLI11):
+# set CLI11_INCLUDE to the directory that contains CLI/CLI.hpp.
+CLI11_INCLUDE		?= /usr/local/include
+INCLUDE		= -Iinclude -I$(TASKFLOW_INCLUDE) -I$(SPDLOG_INCLUDE) $(SPDLOG_CFLAGS) -I$(TOMLPLUSPLUS_INCLUDE) -I$(CLI11_INCLUDE)
 DEP_LDFLAGS	= -L$(SPDLOG_LIBDIR) $(SPDLOG_LIBS)
 
 # CUDA code generation flags

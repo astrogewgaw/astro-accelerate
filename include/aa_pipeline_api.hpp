@@ -5,7 +5,9 @@
 #include <iostream>
 #include <map>
 #include <memory>
+#include <ostream>
 #include <stdio.h>
+#include <string>
 
 #include "aa_analysis_plan.hpp"
 #include "aa_analysis_strategy.hpp"
@@ -25,6 +27,17 @@
 #include "aa_log.hpp"
 
 namespace astroaccelerate {
+
+/**
+ * \enum aa_pipeline_runner_type
+ * \brief Selects the runner that aa_pipeline_api::ready() creates.
+ */
+enum class aa_pipeline_runner_type {
+  automatic, /**< The environment variable AA_PIPELINE_RUNNER (taskflow or
+                legacy) if set, otherwise taskflow. */
+  taskflow,  /**< aa_taskflow_pipeline: the stages run as a Taskflow graph. */
+  legacy     /**< aa_permitted_pipelines_generic: sequential runner. */
+};
 
 /**
  * \class aa_pipeline_api aa_pipeline_api.hpp "include/aa_pipeline_api.hpp"
@@ -78,6 +91,8 @@ private:
       m_runner; /** A std::unique_ptr that will point to the correct class
                    instantation of the selected aa_permitted_pipelines_ when the
                    pipeline must be made ready to run. */
+  aa_pipeline_runner_type m_runner_type =
+      aa_pipeline_runner_type::automatic; /** Runner created by ready(). */
 
   aa_filterbank_metadata
       m_filterbank_metadata; /** The filterbank file metadata that the user
@@ -725,13 +740,25 @@ public:
 
     // All requested components are executed by one runner, which checks the
     // requested components and options at runtime. By default the stages are
-    // run through a Taskflow task graph (aa_taskflow_pipeline). Setting the
-    // environment variable AA_PIPELINE_RUNNER=legacy selects the sequential
-    // aa_permitted_pipelines_generic instead; both produce the same results.
-    const char* runner_env = std::getenv("AA_PIPELINE_RUNNER");
-    if(runner_env != nullptr && std::string(runner_env) == "legacy") {
-      LOG(log_level::notice,
-          "Using the sequential pipeline runner (AA_PIPELINE_RUNNER=legacy).");
+    // run through a Taskflow task graph (aa_taskflow_pipeline). The sequential
+    // aa_permitted_pipelines_generic can be selected with set_runner() or, if
+    // no runner was selected, with the environment variable
+    // AA_PIPELINE_RUNNER=legacy; both produce the same results.
+    aa_pipeline_runner_type runner_type = m_runner_type;
+    if(runner_type == aa_pipeline_runner_type::automatic) {
+      runner_type            = aa_pipeline_runner_type::taskflow;
+      const char* runner_env = std::getenv("AA_PIPELINE_RUNNER");
+      if(runner_env != nullptr && std::string(runner_env) == "legacy") {
+        runner_type = aa_pipeline_runner_type::legacy;
+      }
+      else if(runner_env != nullptr && std::string(runner_env) != "taskflow") {
+        LOG(log_level::warning,
+            "Unknown AA_PIPELINE_RUNNER value '" + std::string(runner_env) +
+                "', using the Taskflow pipeline runner.");
+      }
+    }
+    if(runner_type == aa_pipeline_runner_type::legacy) {
+      LOG(log_level::notice, "Using the sequential pipeline runner.");
       m_runner = std::unique_ptr<aa_pipeline_runner>(
           new aa_permitted_pipelines_generic(m_requested_pipeline,
                                              m_pipeline_options,
@@ -748,11 +775,6 @@ public:
                                              ptr_data_in));
     }
     else {
-      if(runner_env != nullptr && std::string(runner_env) != "taskflow") {
-        LOG(log_level::warning,
-            "Unknown AA_PIPELINE_RUNNER value '" + std::string(runner_env) +
-                "', using the Taskflow pipeline runner.");
-      }
       LOG(log_level::notice, "Using the Taskflow pipeline runner.");
       m_runner = std::unique_ptr<aa_pipeline_runner>(
           new aa_taskflow_pipeline(m_requested_pipeline,
@@ -908,6 +930,28 @@ public:
   long int get_current_inc() { return m_runner->get_current_inc(); }
 
   bool cleanup() { return m_runner->cleanup(); }
+
+  /**
+   * \brief Select the runner that ready() creates.
+   * \details Must be called before ready(). The default,
+   * aa_pipeline_runner_type::automatic, honours the environment variable
+   * AA_PIPELINE_RUNNER.
+   */
+  void set_runner(const aa_pipeline_runner_type runner_type) {
+    m_runner_type = runner_type;
+  }
+
+  /**
+   * \brief Write the task graph of the pipeline in GraphViz format.
+   * \details Only available for the Taskflow runner, after ready().
+   * \returns false if no graph is available.
+   */
+  bool dump_graph(std::ostream& os) {
+    auto* taskflow_runner = dynamic_cast<aa_taskflow_pipeline*>(m_runner.get());
+    if(!pipeline_ready || taskflow_runner == nullptr)
+      return false;
+    return taskflow_runner->dump_graph(os);
+  }
 
   float*** output_buffer() {
     /**

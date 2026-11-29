@@ -60,3 +60,20 @@ CPMFindPackage(
 	EXCLUDE_FROM_ALL YES
 	SYSTEM YES
 )
+
+# CLI11: command line parser of the astro-accelerate executable
+# (src/aa_main.cpp, header-only).
+CPMFindPackage(
+	NAME CLI11
+	VERSION 2.7.2
+	GITHUB_REPOSITORY CLIUtils/CLI11
+	GIT_TAG v2.7.2
+	EXCLUDE_FROM_ALL YES
+	SYSTEM YES
+	OPTIONS
+		"CLI11_PRECOMPILED OFF"
+		"CLI11_BUILD_TESTS OFF"
+		"CLI11_BUILD_EXAMPLES OFF"
+		"CLI11_BUILD_DOCS OFF"
+		"CLI11_INSTALL OFF"
+)

@@ -20,12 +20,19 @@
  *
  */
 
+#include <fstream>
+#include <iostream>
+#include <string>
+
+#include <CLI/CLI.hpp>
+
 #include "aa_config.hpp"
 #include "aa_device_info.hpp"
 #include "aa_params.hpp"
 #include "aa_pipeline.hpp"
 #include "aa_pipeline_api.hpp"
 #include "aa_pipeline_wrapper_functions.hpp"
+#include "aa_settings.hpp"
 #include "aa_sigproc_input.hpp"
 
 #include "aa_host_rfi.hpp"
@@ -33,28 +40,162 @@
 
 #include "aa_welcome_notice.hpp"
 
+#ifdef ASTRO_ACCELERATE_VERSION_H_DEFINED
+#include "aa_version.hpp"
+#endif
+
 using namespace astroaccelerate;
 
-int main(int argc, char* argv[]) {
-  welcome_notice();
-  aa_command_line_arguments cli;
-  for(int i = 0; i < argc; i++) {
-    cli.input.push_back(argv[i]);
+namespace {
+
+/** \brief Options given on the command line. */
+struct command_line {
+  std::string settings_file;
+  std::string log_level = "dev_debug";
+  std::string log_file;
+  bool        quiet = false;
+  std::string runner;
+  int         device = -1;
+  std::string data_file;
+  bool        print_config = false;
+  std::string dump_graph_file;
+};
+
+std::string version_string() {
+#ifdef ASTRO_ACCELERATE_VERSION_H_DEFINED
+  return std::string("astro-accelerate ") + ASTRO_ACCELERATE_VERSION +
+         " (git " + ASTRO_ACCELERATE_GIT_COMMIT_HASH + ")";
+#else
+  return "astro-accelerate (version unknown)";
+#endif
+}
+
+/** \brief Define the command line interface. */
+void add_options(CLI::App& app, command_line& cl) {
+  app.add_option("settings",
+                 cl.settings_file,
+                 "Settings file in TOML format (see input_files/ for examples)")
+      ->required()
+      ->check(CLI::ExistingFile);
+
+  app.set_version_flag("-V,--version", version_string());
+
+  auto* logging = "Logging";
+  app.add_option("--log-level",
+                 cl.log_level,
+                 "Minimum level of the messages that are logged")
+      ->check(
+          CLI::IsMember({"dev_debug", "debug", "notice", "warning", "error"},
+                        CLI::ignore_case))
+      ->capture_default_str()
+      ->group(logging);
+  app.add_option("--log-file",
+                 cl.log_file,
+                 "Also write all log messages to this file (appended)")
+      ->group(logging);
+  app.add_flag("-q,--quiet",
+               cl.quiet,
+               "Only write warnings and errors to the console")
+      ->group(logging);
+
+  auto* overrides = "Overrides of the settings file";
+  app.add_option(
+         "--file", cl.data_file, "Input data file (replaces input.file)")
+      ->check(CLI::ExistingFile)
+      ->group(overrides);
+  app.add_option("--device", cl.device, "CUDA device id (replaces device.id)")
+      ->check(CLI::NonNegativeNumber)
+      ->group(overrides);
+
+  auto* pipeline = "Pipeline";
+  app.add_option("--runner",
+                 cl.runner,
+                 "Pipeline runner: taskflow (default) or the sequential "
+                 "legacy runner. Defaults to the AA_PIPELINE_RUNNER "
+                 "environment variable if set")
+      ->check(CLI::IsMember({"taskflow", "legacy"}))
+      ->group(pipeline);
+  app.add_option("--dump-graph",
+                 cl.dump_graph_file,
+                 "Write the Taskflow task graph of the pipeline to this file "
+                 "(GraphViz format)")
+      ->group(pipeline);
+  app.add_flag("--print-config",
+               cl.print_config,
+               "Print the complete settings, including defaults, in TOML "
+               "format and exit")
+      ->group(pipeline);
+}
+
+/** \brief Configure the logging facility from the command line. */
+bool setup_logging(const command_line& cl) {
+  log_level level = log_level::dev_debug;
+  log_level_from_string(cl.log_level, level); // validated by CLI11
+  set_log_level(level);
+  set_log_quiet(cl.quiet);
+  if(!cl.log_file.empty() && !set_log_file(cl.log_file)) {
+    std::cerr << "Cannot open log file \"" << cl.log_file << "\"" << std::endl;
+    return false;
   }
-  aa_config cli_configuration(cli);
+  return true;
+}
+
+/** \brief --print-config: read the settings, apply overrides and print. */
+int print_config(const command_line& cl) {
+  aa_settings settings;
+  settings.flags.set_standalone_defaults();
+  std::string error;
+  if(!aa_read_settings_file(cl.settings_file, settings, error)) {
+    std::cerr << error << std::endl;
+    return 1;
+  }
+  if(!cl.data_file.empty())
+    settings.data_file = cl.data_file;
+  if(cl.device >= 0)
+    settings.flags.selected_card_id = cl.device;
+  std::cout << aa_settings_to_toml(settings);
+  return 0;
+}
+
+} // namespace
+
+int main(int argc, char* argv[]) {
+  CLI::App app{"AstroAccelerate: GPU accelerated processing of time-domain "
+               "radio astronomy data (dedispersion, single pulse, periodicity "
+               "and acceleration searches).",
+               "astro-accelerate"};
+  command_line cl;
+  add_options(app, cl);
+  CLI11_PARSE(app, argc, argv);
+
+  if(cl.print_config)
+    return print_config(cl);
+  if(!setup_logging(cl))
+    return 1;
+
+  welcome_notice();
+  aa_config cli_configuration(cl.settings_file, cl.data_file);
 
   aa_ddtr_plan ddtr_plan;
   std::string  file_path;
-  // Settings read from the input file (sigma cutoff, card id, host RFI, ...).
+  // Settings read from the settings file (sigma cutoff, card id, host RFI,
+  // ...).
   // TODO: options such as rfi belong in pipeline_options.
   aa_config_flags user_flags;
   // Component options of the pipeline, e.g. zero_dm, output_dmt.
   aa_pipeline::pipeline_option pipeline_options;
-  // Parse the input file. setup() fills ddtr_plan, user_flags,
+  // Read the settings file. setup() fills ddtr_plan, user_flags,
   // pipeline_options and file_path, and returns the requested components.
   // TODO: return the results instead of filling reference arguments.
   aa_pipeline::pipeline pipeline = cli_configuration.setup(
       ddtr_plan, user_flags, pipeline_options, file_path);
+  if(pipeline.count(aa_pipeline::component::empty) > 0) {
+    LOG(log_level::error, "The settings could not be used.");
+    return 1;
+  }
+  if(cl.device >= 0)
+    user_flags.selected_card_id = cl.device;
+
   LOG(log_level::notice, "File path " + file_path);
   LOG(log_level::notice, "-----------------------------------");
   LOG(log_level::notice, "Pipeline components:");
@@ -73,7 +214,7 @@ int main(int argc, char* argv[]) {
 
   if(!filterbank_datafile.read_signal()) {
     LOG(log_level::error, "Could not read telescope data.");
-    return 0;
+    return 1;
   }
 
   // Select card
@@ -209,6 +350,15 @@ int main(int argc, char* argv[]) {
             std::to_string(ddtr_plan.user_dm(i).outBin));
   }
 
+  // Select the runner; without --runner, ready() honours the
+  // AA_PIPELINE_RUNNER environment variable and defaults to Taskflow.
+  if(cl.runner == "taskflow") {
+    pipeline_manager.set_runner(aa_pipeline_runner_type::taskflow);
+  }
+  else if(cl.runner == "legacy") {
+    pipeline_manager.set_runner(aa_pipeline_runner_type::legacy);
+  }
+
   // Check that all plans were bound and all strategies are valid. ready() also
   // creates the pipeline runner.
   if(pipeline_manager.ready()) {
@@ -218,10 +368,22 @@ int main(int argc, char* argv[]) {
     LOG(log_level::notice, "Pipeline is not ready.");
   }
 
+  if(!cl.dump_graph_file.empty()) {
+    std::ofstream graph(cl.dump_graph_file);
+    if(graph && pipeline_manager.dump_graph(graph)) {
+      LOG(log_level::notice, "Task graph written to " + cl.dump_graph_file);
+    }
+    else {
+      LOG(log_level::warning,
+          "Could not write the task graph to " + cl.dump_graph_file +
+              " (it is only available for the Taskflow runner).");
+    }
+  }
+
   // Run the whole pipeline. With the default runner all stages are executed
-  // as a single Taskflow task graph; ready() logs which runner was selected
-  // (AA_PIPELINE_RUNNER=legacy selects the sequential runner).
-  if(pipeline_manager.run()) {
+  // as a single Taskflow task graph; ready() logs which runner was selected.
+  bool success = pipeline_manager.run();
+  if(success) {
     LOG(log_level::notice, "The pipeline finished successfully.");
     if(pipeline.find(aa_pipeline::component::periodicity) != pipeline.end()) {
       LOG(log_level::notice, "Writing periodicity candidates to disk.");
@@ -235,7 +397,7 @@ int main(int argc, char* argv[]) {
   }
 
   LOG(log_level::notice, "Finished.");
-  return 0;
+  return success ? 0 : 1;
 }
 
 // TODO: rename 'pipeline' to 'pipeline_components'
