@@ -1,0 +1,34 @@
+# Third-party dependencies, managed with CPM.cmake
+# (https://github.com/cpm-cmake/CPM.cmake, vendored as cmake/CPM.cmake).
+#
+# Each dependency is declared with CPMFindPackage: CMake first looks for an
+# installed package of the pinned version with find_package (for example from
+# a conda environment or a system package manager), and only downloads and
+# builds the pinned release if none is found. Useful options:
+#
+#   -DCPM_DOWNLOAD_ALL=ON          always download, ignore installed packages
+#   -DCPM_USE_LOCAL_PACKAGES=ON    prefer installed packages for CPMAddPackage too
+#   -DCPM_SOURCE_CACHE=<dir>       share downloaded sources between build trees
+#                                  (or set the CPM_SOURCE_CACHE environment variable)
+#
+# None of these dependencies appears in the public headers of the library, so
+# they are linked privately and do not become part of the installed CMake
+# package.
+
+include(${CMAKE_CURRENT_LIST_DIR}/CPM.cmake)
+
+# Taskflow: task graph used to run the pipeline stages (header-only).
+CPMFindPackage(
+	NAME Taskflow
+	VERSION 4.1.0
+	GITHUB_REPOSITORY taskflow/taskflow
+	GIT_TAG v4.1.0
+	EXCLUDE_FROM_ALL YES
+	SYSTEM YES
+	OPTIONS
+		"TF_BUILD_TESTS OFF"
+		"TF_BUILD_EXAMPLES OFF"
+		"TF_BUILD_BENCHMARKS OFF"
+		"TF_BUILD_CUDA OFF"
+		"TF_BUILD_SYCL OFF"
+)

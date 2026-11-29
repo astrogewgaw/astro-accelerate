@@ -85,13 +85,8 @@ endif()
 # Dependencies
 find_package(CUDAToolkit REQUIRED)
 find_package(OpenMP REQUIRED COMPONENTS CXX)
-# Taskflow's version file only accepts an exact minor version match, so
-# check the major version by hand.
-find_package(Taskflow REQUIRED)
-if(Taskflow_VERSION VERSION_LESS 4.0)
-	message(FATAL_ERROR "-- Taskflow 4.0 or newer is required, found ${Taskflow_VERSION}")
-endif()
-message("-- INFO: Taskflow found: ${Taskflow_DIR} (version ${Taskflow_VERSION})")
+# Third-party libraries (Taskflow, ...), see cmake/Dependencies.cmake
+include(cmake/Dependencies.cmake)
 
 # Values used by the configured version header
 set(CUDA_VERSION_MAJOR ${CUDAToolkit_VERSION_MAJOR})
@@ -140,7 +135,6 @@ target_link_libraries(astroaccelerate_options INTERFACE
 	CUDA::cufft
 	CUDA::curand
 	OpenMP::OpenMP_CXX
-	Taskflow::Taskflow
 )
 # nvcc does not accept the host OpenMP flag directly
 target_compile_options(astroaccelerate_options INTERFACE
@@ -156,6 +150,8 @@ file(GLOB_RECURSE GPU_SOURCE_FILES CONFIGURE_DEPENDS "src/*.cu" "src/*.cpp")
 list(FILTER GPU_SOURCE_FILES EXCLUDE REGEX ".*/src/aa_main\\.cpp$")
 add_library(astroaccelerate SHARED ${GPU_SOURCE_FILES})
 target_link_libraries(astroaccelerate PUBLIC astroaccelerate_options)
+# Only used inside the library; not part of the public headers.
+target_link_libraries(astroaccelerate PRIVATE Taskflow::Taskflow)
 set_target_properties(astroaccelerate PROPERTIES
 	CUDA_SEPARABLE_COMPILATION OFF
 	POSITION_INDEPENDENT_CODE ON
