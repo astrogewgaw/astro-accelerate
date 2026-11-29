@@ -21,18 +21,21 @@ srcs = fs.read('meson_srclist.txt').strip().split('\n')
 cuda_dep = dependency('cuda', version : '>=11', modules : ['cudart', 'cufft', 'curand'])
 openmp_dep = dependency('openmp')
 taskflow_dep = dependency('Taskflow', version : '>=4.0', method : 'cmake')
+spdlog_dep = dependency('spdlog', version : '>=1.17.0')
 
 # Build library (libastroaccelerate)
 astroac_lib = library('astroaccelerate', srcs,              
                      include_directories: ['src', 'include'],
-                     dependencies: [cuda_dep, openmp_dep, taskflow_dep],
+                     dependencies: [cuda_dep, openmp_dep, taskflow_dep, spdlog_dep],
                      install: true
                     )
                     
 # Build executable (astro-accelerate)
 astroac_exe = executable('astro-accelerate', 'src/aa_main.cpp',
                 include_directories: ['src', 'include'],
-                dependencies: [cuda_dep, openmp_dep, taskflow_dep],
+                # spdlog is used by the library only; listed so that its
+                # location is known when linking against the library.
+                dependencies: [cuda_dep, openmp_dep, taskflow_dep, spdlog_dep],
                 link_with: astroac_lib,
                 install: true
                 )

@@ -10,7 +10,7 @@ examples = [
 foreach app : examples
   exe = executable(app, './src'/app+'.cpp',
                 include_directories: ['src', '../include'],
-                dependencies: [cuda_dep, openmp_dep, taskflow_dep],
+                dependencies: [cuda_dep, openmp_dep, taskflow_dep, spdlog_dep],
                 link_with: astroac_lib,
                 install: false
                 )

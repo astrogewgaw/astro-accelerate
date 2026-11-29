@@ -22,10 +22,22 @@ CXXFLAGS	:= -O3
 LDFLAGS		= `root-config --libs`
 COMPILEJOBS	= astro-accelerate
 HEADERS		= include/*.hpp include/*.cuh
-# Taskflow (header-only, https://github.com/taskflow/taskflow) is required.
-# Set TASKFLOW_INCLUDE to the directory that contains taskflow/taskflow.hpp.
+# Third-party libraries. The CMake build obtains them automatically (see
+# cmake/Dependencies.cmake); with this Makefile they must be installed and
+# their locations given with the variables below.
+# Taskflow (header-only, https://github.com/taskflow/taskflow):
+# set TASKFLOW_INCLUDE to the directory that contains taskflow/taskflow.hpp.
 TASKFLOW_INCLUDE	?= /usr/local/include
-INCLUDE		= -Iinclude -I$(TASKFLOW_INCLUDE)
+# spdlog (https://github.com/gabime/spdlog), compiled library:
+# set SPDLOG_INCLUDE and SPDLOG_LIBDIR to its include and library directories.
+# If spdlog was built against an external fmt library (e.g. from conda-forge),
+# use SPDLOG_LIBS="-lspdlog -lfmt".
+SPDLOG_INCLUDE		?= /usr/local/include
+SPDLOG_LIBDIR		?= /usr/local/lib
+SPDLOG_CFLAGS		?= -DSPDLOG_COMPILED_LIB
+SPDLOG_LIBS		?= -lspdlog
+INCLUDE		= -Iinclude -I$(TASKFLOW_INCLUDE) -I$(SPDLOG_INCLUDE) $(SPDLOG_CFLAGS)
+DEP_LDFLAGS	= -L$(SPDLOG_LIBDIR) $(SPDLOG_LIBS)
 
 # CUDA code generation flags
 GENCODE_SM35	:= -gencode arch=compute_35,code=sm_35 # Kepler
@@ -70,19 +82,19 @@ libastroaccelerate.a: ${OBJ_FILES}
 			ar rcs libastroaccelerate.a $(OBJ_FILES)
 
 astro-accelerate: libastroaccelerate.a $(BUILD_DIR)aa_main.o
-			nvcc -o astro-accelerate $(BUILD_DIR)aa_main.o $(OBJ_FILES) -L$(ASTROLIB_DIR) -lastroaccelerate -L${LIB} $(NVCCFLAGS)
+			nvcc -o astro-accelerate $(BUILD_DIR)aa_main.o $(OBJ_FILES) -L$(ASTROLIB_DIR) -lastroaccelerate $(DEP_LDFLAGS) -L${LIB} $(NVCCFLAGS)
 
 examples_dedispersion: libastroaccelerate.a
-			nvcc -o examples_dedispersion ./examples/src/dedispersion.cpp -L$(ASTROLIB_DIR) -lastroaccelerate -L${LIB} $(NVCCFLAGS)
+			nvcc -o examples_dedispersion ./examples/src/dedispersion.cpp -L$(ASTROLIB_DIR) -lastroaccelerate $(DEP_LDFLAGS) -L${LIB} $(NVCCFLAGS)
 
 examples_periodicity: libastroaccelerate.a
-			nvcc -o examples_periodicity ./examples/src/periodicity.cpp -L$(ASTROLIB_DIR) -lastroaccelerate -L${LIB} $(NVCCFLAGS)
+			nvcc -o examples_periodicity ./examples/src/periodicity.cpp -L$(ASTROLIB_DIR) -lastroaccelerate $(DEP_LDFLAGS) -L${LIB} $(NVCCFLAGS)
 
 examples_dedispersion_and_analysis: libastroaccelerate.a
-			nvcc -o examples_dedispersion_and_analysis ./examples/src/dedispersion_and_analysis.cpp -L$(ASTROLIB_DIR) -lastroaccelerate -L${LIB} $(NVCCFLAGS)
+			nvcc -o examples_dedispersion_and_analysis ./examples/src/dedispersion_and_analysis.cpp -L$(ASTROLIB_DIR) -lastroaccelerate $(DEP_LDFLAGS) -L${LIB} $(NVCCFLAGS)
 
 examples_filterbank_dedispersion: libastroaccelerate.a
-			nvcc -o examples_filterbank_dedispersion ./examples/src/filterbank_dedispersion.cpp -L$(ASTROLIB_DIR) -lastroaccelerate -L${LIB} $(NVCCFLAGS)
+			nvcc -o examples_filterbank_dedispersion ./examples/src/filterbank_dedispersion.cpp -L$(ASTROLIB_DIR) -lastroaccelerate $(DEP_LDFLAGS) -L${LIB} $(NVCCFLAGS)
 
 clean:
 	rm -f astro-accelerate *.a $(BUILD_DIR)*.o $(ASTROLIB_DIR)*.a $(EXAMPLES_FILES)

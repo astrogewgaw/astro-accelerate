@@ -13,3 +13,4 @@ include(tests/test_ddtr_fakesignal_single.cmake)
 include(tests/test_ddtr_fakesignal_period.cmake)
 
 include(tests/test_pipeline_scheduler.cmake)
+include(tests/test_log_facility.cmake)

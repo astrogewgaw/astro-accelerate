@@ -65,6 +65,7 @@ src/aa_host_info.cpp
 src/aa_host_rfi.cpp
 src/aa_host_utilities.cpp
 src/aa_host_write_file.cpp
+src/aa_log.cpp
 src/aa_median.cpp
 src/aa_permitted_pipelines.cpp
 src/aa_pipeline_stages.cpp

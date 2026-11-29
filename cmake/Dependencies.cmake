@@ -32,3 +32,21 @@ CPMFindPackage(
 		"TF_BUILD_CUDA OFF"
 		"TF_BUILD_SYCL OFF"
 )
+
+# spdlog: backend of the logging facility (src/aa_log.cpp). Built as a
+# position independent static library when downloaded, since it is linked
+# into the shared libastroaccelerate.
+CPMFindPackage(
+	NAME spdlog
+	VERSION 1.17.0
+	GITHUB_REPOSITORY gabime/spdlog
+	GIT_TAG v1.17.0
+	EXCLUDE_FROM_ALL YES
+	SYSTEM YES
+	OPTIONS
+		"SPDLOG_BUILD_PIC ON"
+		"SPDLOG_INSTALL OFF"
+		"SPDLOG_BUILD_EXAMPLE OFF"
+		"SPDLOG_BUILD_TESTS OFF"
+		"SPDLOG_BUILD_BENCH OFF"
+)

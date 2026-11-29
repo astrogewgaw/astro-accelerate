@@ -8,6 +8,7 @@ target_sources(${TEST_NAME}
                "include/aa_filterbank_metadata.hpp"
 )
 
-target_link_libraries(${TEST_NAME} PRIVATE astroaccelerate_options)
+# The header logs through the logging facility of the library.
+target_link_libraries(${TEST_NAME} PRIVATE astroaccelerate)
 add_test(NAME ${TEST_NAME} COMMAND tests/${TEST_NAME})
 set_tests_properties(${TEST_NAME} PROPERTIES PASS_REGULAR_EXPRESSION "test_filterbank_metadata_1 pass")
