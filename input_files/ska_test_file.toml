@@ -1,0 +1,84 @@
+# AstroAccelerate settings file (TOML, https://toml.io).
+#
+# Run with:  astro-accelerate input_files/ska_test_file.toml
+# Show the complete configuration, including defaults:
+#            astro-accelerate --print-config input_files/ska_test_file.toml
+#
+# Settings that are left out keep their default value. Unknown settings are
+# reported as errors.
+
+[input]
+# SIGPROC filterbank file to process. ~ and environment variables are
+# expanded. Can be overridden with --file on the command line.
+file = "~/ska-mid-b2.fil"
+
+[device]
+# CUDA device to use. Can be overridden with --device on the command line.
+id = 0
+
+[dedispersion]
+# DM ranges to search: low, high and step in pc/cm^3, in_bin is the
+# decimation factor in time of the input data for the range (out_bin is
+# deprecated and should be equal to in_bin).
+ranges = [
+  { low = 0.0,    high = 150.0,  step = 0.1,  in_bin = 1, out_bin = 1 },
+  { low = 150.0,  high = 300.0,  step = 0.2,  in_bin = 1, out_bin = 1 },
+  { low = 300.0,  high = 500.0,  step = 0.25, in_bin = 1, out_bin = 1 },
+  { low = 500.0,  high = 900.0,  step = 0.4,  in_bin = 2, out_bin = 2 },
+  { low = 900.0,  high = 1200.0, step = 0.6,  in_bin = 4, out_bin = 4 },
+  { low = 1200.0, high = 1500.0, step = 0.8,  in_bin = 4, out_bin = 4 },
+  { low = 1500.0, high = 2000.0, step = 1.0,  in_bin = 4, out_bin = 4 },
+  { low = 2000.0, high = 3000.0, step = 2.0,  in_bin = 8, out_bin = 8 },
+]
+zero_dm = "none"              # "none", "zero_dm" or "with_outliers"
+input_normalization = false   # normalise input data in time, per channel
+output_normalization = true   # normalise dedispersed data in DM, per sample
+bandpass_average = false      # set the zero-DM bandpass to the channel averages
+copy_to_host = false          # keep the dedispersed data in host memory
+output_dmt = false            # write the dedispersed data to disk
+dered = false                 # deredden DM trials for periodicity/FDAS/jerk
+failsafe = false
+
+[rfi]
+host = false                  # host RFI reduction of the input (experimental)
+gpu = false                   # old GPU RFI mitigation
+
+[analysis]
+# Single pulse search.
+enabled = true
+sigma_cutoff = 6.0
+max_boxcar_width_in_sec = 0.5
+candidate_algorithm = "threshold"   # "peak_find", "threshold" or "peak_filtering"
+
+[noise]
+# Mean and standard deviation estimation, used by all searches.
+sigma_constant = 3.0
+msd_baseline_noise = true     # outlier rejection
+
+[periodicity]
+enabled = false
+sigma_cutoff = 20.0
+harmonics = 32
+
+[fdas]
+# Fourier domain acceleration search.
+enabled = false
+custom_fft = false
+inbin = false
+norm = false
+output_ffdot_plan = false     # needs a lot of disk space
+output_list = false
+
+[jerk]
+# Jerk search; also uses periodicity.sigma_cutoff and periodicity.harmonics.
+enabled = false
+# Example search range (uncomment when enabling the jerk search):
+# z_max = 200.0
+# z_step = 2.0
+# w_max = 800.0
+# w_step = 20.0
+
+[debug]
+enabled = true
+analysis = false
+timelog_to_file = false       # write measured execution times to time.log

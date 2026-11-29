@@ -50,3 +50,13 @@ CPMFindPackage(
 		"SPDLOG_BUILD_TESTS OFF"
 		"SPDLOG_BUILD_BENCH OFF"
 )
+
+# toml++: parser of the TOML settings files (src/aa_settings.cpp, header-only).
+CPMFindPackage(
+	NAME tomlplusplus
+	VERSION 3.5.1
+	GITHUB_REPOSITORY marzer/tomlplusplus
+	GIT_TAG v3.5.1
+	EXCLUDE_FROM_ALL YES
+	SYSTEM YES
+)

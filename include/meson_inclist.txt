@@ -78,7 +78,6 @@ aa_host_cpu_msd.hpp
 aa_host_debug.hpp
 aa_host_export.hpp
 aa_host_fake_signal_generator.hpp
-aa_host_help.hpp
 aa_host_inference.hpp
 aa_host_info.hpp
 aa_host_init.hpp
@@ -114,6 +113,7 @@ aa_py_ddtr_strategy.hpp
 aa_py_filterbank_metadata.hpp
 aa_py_pipeline_api.hpp
 aa_py_sigproc_input.hpp
+aa_settings.hpp
 aa_sigproc_input.hpp
 aa_staged_pipeline_runner.hpp
 aa_strategy.hpp

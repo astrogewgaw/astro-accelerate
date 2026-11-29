@@ -85,7 +85,7 @@ endif()
 # Dependencies
 find_package(CUDAToolkit REQUIRED)
 find_package(OpenMP REQUIRED COMPONENTS CXX)
-# Third-party libraries (Taskflow, spdlog, ...), see cmake/Dependencies.cmake
+# Third-party libraries (Taskflow, spdlog, toml++, ...), see cmake/Dependencies.cmake
 include(cmake/Dependencies.cmake)
 
 # Values used by the configured version header
@@ -151,7 +151,7 @@ list(FILTER GPU_SOURCE_FILES EXCLUDE REGEX ".*/src/aa_main\\.cpp$")
 add_library(astroaccelerate SHARED ${GPU_SOURCE_FILES})
 target_link_libraries(astroaccelerate PUBLIC astroaccelerate_options)
 # Only used inside the library; not part of the public headers.
-target_link_libraries(astroaccelerate PRIVATE Taskflow::Taskflow spdlog::spdlog)
+target_link_libraries(astroaccelerate PRIVATE Taskflow::Taskflow spdlog::spdlog tomlplusplus::tomlplusplus)
 set_target_properties(astroaccelerate PROPERTIES
 	CUDA_SEPARABLE_COMPILATION OFF
 	POSITION_INDEPENDENT_CODE ON

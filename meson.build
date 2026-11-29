@@ -22,11 +22,12 @@ cuda_dep = dependency('cuda', version : '>=11', modules : ['cudart', 'cufft', 'c
 openmp_dep = dependency('openmp')
 taskflow_dep = dependency('Taskflow', version : '>=4.0', method : 'cmake')
 spdlog_dep = dependency('spdlog', version : '>=1.17.0')
+tomlplusplus_dep = dependency('tomlplusplus', version : '>=3.5.1')
 
 # Build library (libastroaccelerate)
 astroac_lib = library('astroaccelerate', srcs,              
                      include_directories: ['src', 'include'],
-                     dependencies: [cuda_dep, openmp_dep, taskflow_dep, spdlog_dep],
+                     dependencies: [cuda_dep, openmp_dep, taskflow_dep, spdlog_dep, tomlplusplus_dep],
                      install: true
                     )
                     
