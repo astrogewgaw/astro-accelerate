@@ -28,7 +28,7 @@ AstroAccelerate supported CUDA&reg; SDK status
 | 10.0        | N               |
 
 AstroAccelerate supported build system versions
-* AstroAccelerate can be compiled via `CMake` (3.24 or newer) or `Meson`, which create the shared object library and an executable which links against the library. The pipeline requires the header-only [Taskflow](https://github.com/taskflow/taskflow) library (4.0 or newer).
+* AstroAccelerate can be compiled via `CMake` (3.24 or newer) or `Meson`, which create the shared object library and an executable which links against the library. It uses the third-party libraries [Taskflow](https://github.com/taskflow/taskflow), [spdlog](https://github.com/gabime/spdlog), [toml++](https://github.com/marzer/tomlplusplus) and [CLI11](https://github.com/CLIUtils/CLI11); the CMake build obtains them with [CPM.cmake](https://github.com/cpm-cmake/CPM.cmake), using installed packages of the pinned versions if available (see `cmake/Dependencies.cmake`).
 
 AstroAccelerate supported compilers
 * The compiler for all device code is [nvcc](https://docs.nvidia.com/cuda/cuda-compiler-driver-nvcc/index.html).
@@ -58,9 +58,16 @@ cd astro-accelerate/
 ```
 
 Please see the [`README.md`](README.md) in the top-level directory of the repository for further instructions on how to compile and run AstroAccelerate.
-## How to configure the AstroAccelerate standalone using the input_file
-Please see the [`README.md`](README.md) in the top-level directory of the repository
-for instructions on how to obtain, compile, and run AstroAccelerate.
+## How to configure the AstroAccelerate standalone using a settings file
+The standalone executable reads its settings from a [TOML](https://toml.io) file:
+
+```
+astro-accelerate [OPTIONS] settings.toml
+```
+
+Annotated examples are in `input_files/`; the [`README.md`](README.md) lists all settings and the command line options, and explains how to convert input files of earlier versions. `astro-accelerate --print-config settings.toml` prints the complete configuration, including defaults and command line overrides.
+
+Library users can read the same settings files with `aa_read_settings_file()` (`include/aa_settings.hpp`), which fills an `aa_ddtr_plan`, the requested pipeline components and options and the remaining settings, or with the `aa_config` class.
 
 ## How to use the AstroAccelerate API in your own code
 In addition to being able to run as a standalone application, AstroAccelerate also offers an API, enabling it to be used in your own application code by linking against the AstroAccelerate shared object library object (`.so`) that is generated at compile-time.
@@ -86,13 +93,13 @@ The pipeline is split into stages (`include/aa_pipeline_stages.hpp`), such as lo
 
 By default the stages are executed by `aa_taskflow_pipeline`, which expresses the pipeline as a [Taskflow](https://github.com/taskflow/taskflow) task graph (`include/aa_pipeline_scheduler.hpp`). `run(status)` executes one step of the graph, while `run()` executes all remaining steps as a single graph execution. The stages run on a Taskflow worker thread which is bound to the CUDA device that was selected when the pipeline started. The order of the stages is the same as in the previous sequential implementation, so results are identical.
 
-The sequential implementation, `aa_permitted_pipelines_generic`, is still available and can be selected at run time by setting the environment variable
+The sequential implementation, `aa_permitted_pipelines_generic`, is still available. It is selected with `aa_pipeline_api::set_runner(aa_pipeline_runner_type::legacy)` before `ready()`, with `--runner legacy` on the command line of the standalone executable, or, if neither is used, by setting the environment variable
 
     AA_PIPELINE_RUNNER=legacy
 
 before running the pipeline (the value `taskflow` selects the default). This is intended for comparing the two runners.
 
-The task graph can be written in GraphViz format with `aa_taskflow_pipeline::dump_graph()`.
+The task graph can be written in GraphViz format with `aa_pipeline_api::dump_graph()` after `ready()`, or with `--dump-graph file.dot` on the command line.
 
 There is a complete end-to-end example of using the API in `include/aa_pipeline_generic.hpp`.
 
@@ -119,7 +126,7 @@ Where more than one component takes an input by the same name, the standalone co
 The default for output is to save to disk. If interacting directly with the pipeline, the user may call any one of the overloaded `run` methods on the pipeline (using flags to indicate whether the output will be `dump`ed to disk and/or to the user at runtime), providing a `std::vector` to obtain dedispersed output from the `dedispersion` component, and an `aa_analysis_output` struct for the analysis single pulse search (SPS) output from the `analysis` component.
 
 ## Using the built-in logging facility
-Users and developers alike may wish to use the logging facility provided by the `aa_log` class in order to log their activities to the `console` or to save it to a `file` on disk.
+Users and developers alike may wish to use the logging facility provided by `aa_log.hpp` in order to log their activities to the `console` or to save it to a `file` on disk.
 
 AstroAccelerate uses the logging class internally to provide output to the screen by default.
 
@@ -133,9 +140,15 @@ The logging facility provides several levels of logs. Please use it as described
 | Warning         | log_level::warning   | Behaviour that does not terminate execution. |
 | Error           | log_level::error     | Behaviour that terminates execution.         |
 
-By default, the executable is compiled to include only `log_level::notice` messages or higher, so only `notice`, `warning`, and `error` are recorded. This behaviour can be changed at compilation by manually changing the `LOG_THRESHOLD` setting in `aa_log.hpp` to one of the named `log_level`s defined in the table above (default is `log_level::notice`). All logs of any kind can also be completely silenced at the build stage by providing CMake the `-DLOGGING_FACILITY=OFF` flag (default is ON).
+Messages are written by [spdlog](https://github.com/gabime/spdlog); logging is thread-safe. By default all messages are written to the console (stderr), in colour on a terminal. Each line contains the date and time, the level and the message:
 
-To use logging in your code, include the logging class in your code
+```
+[2026-11-29 20:12:55.013] [NOTICE] Pipeline is ready.
+```
+
+Messages below a compile-time threshold can be removed by defining `LOG_THRESHOLD` (default `log_level::dev_debug`, i.e. nothing is removed), and all logging can be removed at the build stage by providing CMake the `-DLOGGING_FACILITY=OFF` flag (default is ON).
+
+To use logging in your code, include the logging header in your code
 
 ```
 #include "aa_log.hpp"
@@ -150,13 +163,12 @@ LOG(log_level::warning, "A warning message");
 LOG(log_level::error, "An error message");
 ```
 
-By default, all messages are printed to the console. To save them to the disk instead, write:
+The output can be configured at run time:
 
 ```
-FILE* pFile = fopen("/full/path/to/destination/logfile.log", "a");
-FILElog::stream() = pFile;
+set_log_level(log_level::notice);       // only notice, warning and error
+set_log_file("/path/to/logfile.log");   // also write all messages to a file (appended)
+set_log_quiet(true);                    // only warnings and errors on the console
 ```
 
-All subsequent logs will then only be written to disk.
-
-All logs will print the system date and time, the log level, and the log message.
+The standalone executable exposes these as the command line options `--log-level`, `--log-file` and `--quiet`.

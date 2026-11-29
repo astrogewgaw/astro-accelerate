@@ -35,13 +35,13 @@ Python Interface
 ===
 After following the steps below, consider using the Python interface.
 An example is provided in the `python/` folder.
-Configurating pipelines using the Python interface is otherwise identical to an input_file (described below).
+Configurating pipelines using the Python interface is otherwise identical to a settings file (described below).
 
 Software Inputs and Outputs
 ===
 The software input is a sample data file.
-To process the data file, astro-accelerate makes use of a configuration file.
-Please see the section `Creating An Input Configuration File` for instructions on how to create a configuration file to process an input data file.
+To process the data file, astro-accelerate makes use of a settings file in [TOML](https://toml.io) format.
+Please see the section `Creating A Settings File` for instructions on how to create a settings file to process an input data file.
 The software output is dependent on the choice of analysis component that is run.
 
 Checking the Configuration of the Graphics Processing Unit (GPU) and Support for CUDA
@@ -78,11 +78,12 @@ or that the [CUDA toolkit](https://developer.nvidia.com/cuda-zone) is not proper
 
 Selecting the Graphics Processing Unit (GPU) in the case of a system with more than one GPU
 ===
-If you have a multi-GPU system, you need can select the card by setting it in the input_file. The setting to add to the input_file is
+If you have a multi-GPU system, you can select the card in the settings file
 
-   selected_card_id X
+    [device]
+    id = X
 
-where `X` is a non-negative integer number which corresponds to the ID number of the GPU on your machine.
+or on the command line with `--device X`, where `X` is a non-negative integer number which corresponds to the ID number of the GPU on your machine.
 
 Software Pre-Requisites
 ===
@@ -94,109 +95,111 @@ Compiler: A host compiler supported by your CUDA version with C++20 and [OpenMP]
 
 Build system: [CMake](https://cmake.org) 3.24 or newer (or [Meson](https://mesonbuild.com)).
 
-[Taskflow](https://github.com/taskflow/taskflow): version 4.0 or newer. Taskflow is header-only and is used to run the pipeline stages as a task graph. It is found through its CMake package configuration (for example installed from conda-forge, `conda install -c conda-forge taskflow`, or from source); pass `-DTaskflow_DIR=/path/to/lib/cmake/Taskflow` or `-DCMAKE_PREFIX_PATH=/path/to/prefix` to CMake if it is installed in a non-standard location.
+Third-party libraries:
 
-Creating An Input Configuration File
+| Library | Version | Used for |
+|---------|---------|----------|
+| [Taskflow](https://github.com/taskflow/taskflow) | 4.1.0 | running the pipeline stages as a task graph |
+| [spdlog](https://github.com/gabime/spdlog) | 1.17.0 | logging |
+| [toml++](https://github.com/marzer/tomlplusplus) | 3.5.1 | reading settings files |
+| [CLI11](https://github.com/CLIUtils/CLI11) | 2.7.2 | command line of the `astro-accelerate` executable |
+
+The CMake build obtains these with [CPM.cmake](https://github.com/cpm-cmake/CPM.cmake) (see `cmake/Dependencies.cmake`); nothing has to be installed by hand. If CMake finds an installed package of the pinned version (for example from conda-forge: `conda install -c conda-forge taskflow spdlog tomlplusplus cli11`, or a system package manager), it is used; otherwise the pinned release is downloaded at configure time. Pass `-DCPM_DOWNLOAD_ALL=ON` to always download, and set `CPM_SOURCE_CACHE` to share downloads between build directories. The Meson build and the Makefile expect the libraries to be installed.
+
+Creating A Settings File
 ===
-An example input configuration file is shown below:
- 
-    range    0    150  0.1  1 1
-    range    150  300  0.2  1 1
-    range    300  500  0.25 1 1
-    range    500  900  0.4  2 2
-    range    900  1200 0.6  4 4
-    range    1200 1500 0.8  4 4
-    range    1500 2000 1.0  4 4
-    range    2000 3000 2.0  8 8
-    sigma_cutoff     6
-    analysis
-    -acceleration
-    -periodicity
-    -output_dmt
-    -zero_dm
-    -zero_dm_with_outliers
-    -rfi
-    fdas_custom_fft
-    -fdas_inbin
-    fdas_norm
-    debug
-    file /home/wa78/filterbank/ska-mid-b2.fil`
- 
-Features can be turned on or off by adding a character at the beginning of the line (here "-" is used).
+Settings are written in [TOML](https://toml.io). Annotated examples are included in `input_files/` (`ska_test_file.toml` lists every setting). A short example:
 
-Setting `range`
-=
-`range` tells the code to dedisperse and has input.
+```toml
+[input]
+file = "~/filterbank/ska-mid-b2.fil"   # ~ and environment variables are expanded
 
-The format for the `range` parameter is
-`range dm_low dm_high dm_step downsampling_in_input_time downsampling_in_output_time`
-where `dm_low`, `dm_high`, `dm_step`, `downsampling_in_input_time`, and `downsampling_in_output_time` are to be replaced with suitable numerical values.
-For example, a valid input for the `range` parameter is
+[dedispersion]
+ranges = [
+  { low = 0.0,   high = 150.0, step = 0.1, in_bin = 1, out_bin = 1 },
+  { low = 150.0, high = 300.0, step = 0.2, in_bin = 1, out_bin = 1 },
+  { low = 500.0, high = 900.0, step = 0.4, in_bin = 2, out_bin = 2 },
+]
 
-    range 500  900  0.4  2 2
- 
-astro-accelerate will parse this input and dedisperse from a `dm` of `500` to a `dm` of `900` in steps of `0.4` (making (`900`-`500`)/`0.4` `dm` trials), with input data 
-downsampled in time by `2` (e.g. 64 uS would be binned into 128 uS samples).
- 
-Setting `sigma_cutoff`
-=
-`sigma_cutoff` is the Signal-to-Noise Ratio (SNR) cutoff for your single pulse search.
+[analysis]
+enabled = true
+sigma_cutoff = 6.0
 
-Setting `analysis`
-= 
-`analysis` this tells the code to analyse the dedispersed data, outputting data into the output directory. The output data are binary files and so which can be read in gnuplot and python.
+[fdas]
+enabled = false
+custom_fft = true
+norm = true
 
-For example, you could use python as follows
-    splot "./57663_22588_B0531+21_000007.fil/global_analysed_frb.dat" binary format="%float%float%float%float" u 1:2:3 palette
- 
- Setting `acceleration`
- =
-`acceleration` this does a Fourier domain acceleration search on the data.
+[debug]
+enabled = true
+```
 
-Setting `periodicity`
-=
-`periodicity` sets a search for periodic objects.
+Settings that are left out keep their default value. Unknown settings, values of the wrong type and invalid DM ranges are reported as errors with the line number, so a misspelt setting cannot be silently ignored. `astro-accelerate --print-config <settings file>` prints the complete configuration, including defaults and command line overrides, without running the pipeline.
 
-Setting `output_dmt`
-=
-`output_dmt` outputs the entire dedispersed data to a file (in ASCII).
+Each entry of `dedispersion.ranges` dedisperses from `low` to `high` in steps of `step` (pc/cm^3), with the input data downsampled in time by `in_bin` (e.g. 64 uS would be binned into 128 uS samples for `in_bin = 2`); `out_bin` is deprecated and should equal `in_bin`. For example, `{ low = 500.0, high = 900.0, step = 0.4, in_bin = 2 }` makes (900-500)/0.4 DM trials.
 
-Setting `zero_dm`
-= 
-`zero_dm` you can guess
+| Setting | Type | Description |
+|---------|------|-------------|
+| `input.file` | string | Input data file (SIGPROC filterbank). Can be replaced with `--file`. |
+| `device.id` | integer | CUDA device. Can be replaced with `--device`. |
+| `dedispersion.ranges` | array | DM ranges (required, see above). |
+| `dedispersion.power` | number | Power used to compute the DM steps (default 2.0). |
+| `dedispersion.zero_dm` | string | `"none"`, `"zero_dm"` or `"with_outliers"` (part of the RFI mitigation). |
+| `dedispersion.input_normalization` | bool | Normalise the input data in time, per channel. |
+| `dedispersion.output_normalization` | bool | Normalise the dedispersed data in DM, per time sample. |
+| `dedispersion.bandpass_average` | bool | Set the zero-DM bandpass to the average of each channel. |
+| `dedispersion.copy_to_host` | bool | Keep the dedispersed data in host memory. |
+| `dedispersion.output_dmt` | bool | Write the dedispersed data to disk. |
+| `dedispersion.dered` | bool | Deredden the DM trials for periodicity, FDAS and jerk search. |
+| `dedispersion.failsafe` | bool | Failsafe dedispersion algorithm. |
+| `rfi.host` | bool | Host RFI reduction of the input data (experimental). |
+| `rfi.gpu` | bool | Old GPU RFI mitigation. |
+| `analysis.enabled` | bool | Single pulse search; the output data are binary files which can be read in gnuplot and python. |
+| `analysis.sigma_cutoff` | number | Signal-to-noise ratio cutoff of the single pulse search. |
+| `analysis.max_boxcar_width_in_sec` | number | Maximum boxcar width. |
+| `analysis.candidate_algorithm` | string | `"peak_find"` (default), `"threshold"` or `"peak_filtering"`. |
+| `noise.sigma_constant` | number | Sigma used for outlier rejection in the noise estimation. |
+| `noise.msd_baseline_noise` | bool | Outlier rejection in the noise estimation. |
+| `periodicity.enabled` | bool | Search for periodic objects. |
+| `periodicity.sigma_cutoff` | number | Signal-to-noise ratio cutoff (also used by the jerk search). |
+| `periodicity.harmonics` | integer | Number of harmonics summed (default 32, also used by the jerk search). |
+| `fdas.enabled` | bool | Fourier domain acceleration search. |
+| `fdas.custom_fft` | bool | Use the custom FFT convolution. |
+| `fdas.inbin` | bool | Interbinning of the complex output. |
+| `fdas.norm` | bool | PRESTO block median normalisation (spectrum whitening). |
+| `fdas.output_ffdot_plan` | bool | Write f-fdot planes to disk (needs a lot of space). |
+| `fdas.output_list` | bool | Write FDAS candidates to disk. |
+| `jerk.enabled` | bool | Jerk search. |
+| `jerk.z_max`, `jerk.z_step`, `jerk.w_max`, `jerk.w_step` | number | Search range of the jerk search. |
+| `debug.enabled` | bool | Detailed output. |
+| `debug.analysis` | bool | Debug output of the single pulse search. |
+| `debug.timelog_to_file` | bool | Write measured execution times to `time.log`. |
 
-Setting `zero_dm_with_outliers`
-=
-`zero_dm_with_outliers` is part of the RFI mitigation routine.
- 
-Setting `rfi`
-=
-`rfi` tries to eliminate RFI.
-(Astro-Accelerate welcomes developers to supply the team with data that includes RFI, which would be very helpful.)
-
-Setting `fdas_custom_fft`
-=
-`fdas_custom_fft` runs fourier domain acceleration search with a custom FFT.
-
-Setting `fdas_inbin`
-=
-`fdas_inbin` performs interbinning on the complex output.
-
-Setting `fdas_norm`
-=
-`fdas_norm` performs PRESTO block median normalization.
-
-Setting `debug`
-`debug` this gives detailed output.
- 
-Setting `file`
-Please supply the input data file by using the `file` setting followed by the path to a valid
-input data file
-
-    file <your input file>
- 
 Input data files are by definition assumed to be formatted with 8-bit data.
 Please contact Astro-Accelerate if you have input data that is not 8-bits let me know (development for support for this is in progress and we may be able to help).
+
+Converting input files of earlier versions
+=
+Earlier versions read a plain text format (`range 0 150 0.1 1 1`, `sigma_cutoff 6`, keywords such as `analysis` on a line of their own, disabled with a leading `-`). This format is no longer read; such a file is recognised and reported with a pointer to the new format. The keywords correspond to the following settings:
+
+| Former keyword | Setting |
+|----------------|---------|
+| `range low high step in out` | entry `{ low, high, step, in_bin = in, out_bin = out }` of `dedispersion.ranges` |
+| `file`, `selected_card_id` | `input.file`, `device.id` |
+| `power`, `failsafe`, `output_dmt`, `dered` | `dedispersion.power`, `.failsafe`, `.output_dmt`, `.dered` |
+| `zero_dm`, `zero_dm_with_outliers` | `dedispersion.zero_dm = "zero_dm"` or `"with_outliers"` |
+| `input_DDTR_normalization`, `output_DDTR_normalization` | `dedispersion.input_normalization`, `.output_normalization` |
+| `set_bandpass_average`, `copy_ddtr_data_to_host` | `dedispersion.bandpass_average`, `.copy_to_host` |
+| `rfi`, `oldrfi` | `rfi.host`, `rfi.gpu` |
+| `analysis`, `sigma_cutoff`, `max_boxcar_width_in_sec` | `analysis.enabled`, `.sigma_cutoff`, `.max_boxcar_width_in_sec` |
+| `threshold` | `analysis.candidate_algorithm = "threshold"` |
+| `sigma_constant`, `baselinenoise` | `noise.sigma_constant`, `noise.msd_baseline_noise` |
+| `periodicity`, `periodicity_sigma_cutoff`, `periodicity_harmonics` | `periodicity.enabled`, `.sigma_cutoff`, `.harmonics` |
+| `acceleration`, `fdas_custom_fft`, `fdas_inbin`, `fdas_norm` | `fdas.enabled`, `.custom_fft`, `.inbin`, `.norm` |
+| `output_ffdot_plan`, `output_fdas_list` | `fdas.output_ffdot_plan`, `fdas.output_list` |
+| `acceleration_jerk`, `z_max`, `z_step`, `w_max`, `w_step` | `jerk.enabled`, `.z_max`, `.z_step`, `.w_max`, `.w_step` |
+| `debug`, `analysis_debug` | `debug.enabled`, `debug.analysis` |
+| `multi_file` | removed (it had no effect) |
 
 Installation and Usage (Linux)
 ===
@@ -230,9 +233,11 @@ To run using the default Makefile, simply type
 
     make
 
-If Taskflow is not installed in `/usr/local/include`, pass its include directory, for example
+The Makefile expects Taskflow, spdlog, toml++ and CLI11 to be installed in `/usr/local`. Otherwise pass their locations, for example for a conda environment
 
-    make TASKFLOW_INCLUDE=/path/to/include
+    make TASKFLOW_INCLUDE=$CONDA_PREFIX/include SPDLOG_INCLUDE=$CONDA_PREFIX/include \
+         SPDLOG_LIBDIR=$CONDA_PREFIX/lib SPDLOG_LIBS="-lspdlog -lfmt" \
+         TOMLPLUSPLUS_INCLUDE=$CONDA_PREFIX/include CLI11_INCLUDE=$CONDA_PREFIX/include
 
 To configure the build system using CMake, create a `build` directory
 
@@ -294,13 +299,24 @@ Astro-Accelerate assumes its input is ready and compatible. To obtain compatible
 
 1. Run astro-accelerate using the format
 
-        ./astro-accelerate /path/to/input_file.txt
+        ./astro-accelerate /path/to/settings.toml
 
 By default, the output of astro-accelerate will be located in the same directory in which astro-accelerate was executed.
-Configuration files may be used to further specify, set, and change options.
-By default, the astro-accelerate executable looks for a configuration file in the same directory as the executable.
-A configuration file is required in order to run astro-accelerate.
-A number of example configuration files are included in the repository.
+A settings file is required in order to run astro-accelerate; examples are included in `input_files/`.
+The command line offers further options (see `./astro-accelerate --help`):
+
+| Option | Description |
+|--------|-------------|
+| `--file PATH`, `--device ID` | Replace `input.file` and `device.id` of the settings file. |
+| `--log-level LEVEL` | Minimum level of logged messages: `dev_debug` (default), `debug`, `notice`, `warning` or `error`. |
+| `--log-file PATH` | Also write all log messages to a file. |
+| `-q`, `--quiet` | Only write warnings and errors to the console. |
+| `--runner taskflow\|legacy` | Pipeline runner (default: the `AA_PIPELINE_RUNNER` environment variable, then `taskflow`). |
+| `--dump-graph PATH` | Write the Taskflow task graph of the pipeline (GraphViz format). |
+| `--print-config` | Print the complete settings in TOML format and exit. |
+| `-V`, `--version` | Print the version. |
+
+The executable exits with a non-zero status if the settings, the input data or the pipeline run fail.
 
 Step 4: Results
 ==
@@ -316,13 +332,13 @@ Astro-Accelerate comes with the facility to tune the software to the input that 
 1. To do this, `cd` to the `scripts` directory.
 Modify `profiling.sh`, changing the line that says
 
-        ./astro-accelerate.sh ../input_files/ska_tune.txt
+        ./astro-accelerate.sh ../input_files/ska_tune.toml
 
     to
 
         ./astro-accelerate.sh ../input_files/<your input file>
 
-    where `<your input file>` must be replaced by the input configuration file.
+    where `<your input file>` must be replaced by the settings file.
 
 3. The next step is to run the profiler tool that is provided in the repository
 
@@ -334,7 +350,7 @@ Modify `profiling.sh`, changing the line that says
 
         ./astro-accelerate.sh ../input_files/<your input file>
 
-    where `<your input file>` must be replaced by the path to the input configuration file as specified in the previous step.
+    where `<your input file>` must be replaced by the path to the settings file as specified in the previous step.
 
 Further Documentation
 ===
