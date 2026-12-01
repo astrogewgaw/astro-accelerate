@@ -8,9 +8,8 @@
  * \brief The individual stages of the AstroAccelerate pipeline.
  *
  * \details Each stage is a free function operating on an aa_pipeline_context.
- * The stages are called in a fixed order by a runner:
- * aa_permitted_pipelines_generic calls them directly, aa_taskflow_pipeline
- * wires them into a Taskflow task graph.
+ * aa_taskflow_pipeline wires them into a Taskflow task graph that calls them
+ * in a fixed order.
  *
  * One pipeline step (one call of next()) processes one (time chunk, DM range)
  * pair:

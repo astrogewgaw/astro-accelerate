@@ -13,7 +13,7 @@
 #include "aa_ddtr_plan.hpp"
 #include "aa_ddtr_strategy.hpp"
 #include "aa_filterbank_metadata.hpp"
-#include "aa_permitted_pipelines_generic.hpp"
+#include "aa_taskflow_pipeline.hpp"
 
 #include "aa_analysis_plan.hpp"
 #include "aa_analysis_strategy.hpp"
@@ -131,19 +131,19 @@ int main() {
   aa_jerk_strategy empty_jerk_strategy;
   //--------------<
 
-  aa_permitted_pipelines_generic pipeline_runner(pipeline_components,
-                                                 pipeline_options,
-                                                 ddtr_strategy,
-                                                 analysis_strategy,
-                                                 periodicity_strategy,
-                                                 empty_fdas_strategy,
-                                                 empty_jerk_strategy,
-                                                 false,
-                                                 false,
-                                                 false,
-                                                 false,
-                                                 false,
-                                                 input_data.data());
+  aa_taskflow_pipeline pipeline_runner(pipeline_components,
+                                       pipeline_options,
+                                       ddtr_strategy,
+                                       analysis_strategy,
+                                       periodicity_strategy,
+                                       empty_fdas_strategy,
+                                       empty_jerk_strategy,
+                                       false,
+                                       false,
+                                       false,
+                                       false,
+                                       false,
+                                       input_data.data());
   if(pipeline_runner.setup()) {
     while(pipeline_runner.next()) {
       std::cout << "NOTICE: Pipeline running over next chunk." << std::endl;

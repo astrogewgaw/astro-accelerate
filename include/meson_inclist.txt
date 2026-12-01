@@ -97,7 +97,6 @@ aa_periodicity_candidates.hpp
 aa_periodicity_plan.hpp
 aa_periodicity_strategy.hpp
 aa_permitted_pipelines.hpp
-aa_permitted_pipelines_generic.hpp
 aa_pipeline.hpp
 aa_pipeline_api.hpp
 aa_pipeline_context.hpp

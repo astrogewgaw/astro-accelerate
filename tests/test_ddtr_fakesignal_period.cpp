@@ -8,8 +8,8 @@
 #include "aa_log.hpp"
 #include "aa_params.hpp"
 
-#include "aa_permitted_pipelines_generic.hpp"
 #include "aa_pipeline_api.hpp"
+#include "aa_taskflow_pipeline.hpp"
 
 #include "aa_analysis_plan.hpp"
 #include "aa_analysis_strategy.hpp"

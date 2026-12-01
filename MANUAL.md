@@ -88,16 +88,10 @@ All `strategy` objects have a `ready` state associated to them. All `strategy` o
 
 The `aa_pipeline_api` offers a `run()` method, which will run the pipeline end-to-end, and a `run(status)` method, which runs one step of the pipeline (one time chunk and DM range, or one component after dedispersion) per call and reports an `aa_pipeline_runner::status` (`has_more`, `finished_component`, `finished` or `error`).
 
-### Pipeline runners
+### Pipeline runner
 The pipeline is split into stages (`include/aa_pipeline_stages.hpp`), such as loading a time chunk, zero-DM filtering, corner turn, dedispersion of one DM range, copying the dedispersed data to the host, single pulse search, periodicity search, FDAS and jerk search. The stages operate on a shared `aa_pipeline_context`.
 
-By default the stages are executed by `aa_taskflow_pipeline`, which expresses the pipeline as a [Taskflow](https://github.com/taskflow/taskflow) task graph (`include/aa_pipeline_scheduler.hpp`). `run(status)` executes one step of the graph, while `run()` executes all remaining steps as a single graph execution. The stages run on a Taskflow worker thread which is bound to the CUDA device that was selected when the pipeline started. The order of the stages is the same as in the previous sequential implementation, so results are identical.
-
-The sequential implementation, `aa_permitted_pipelines_generic`, is still available. It is selected with `aa_pipeline_api::set_runner(aa_pipeline_runner_type::legacy)` before `ready()`, with `--runner legacy` on the command line of the standalone executable, or, if neither is used, by setting the environment variable
-
-    AA_PIPELINE_RUNNER=legacy
-
-before running the pipeline (the value `taskflow` selects the default). This is intended for comparing the two runners.
+The stages are executed by `aa_taskflow_pipeline`, which expresses the pipeline as a [Taskflow](https://github.com/taskflow/taskflow) task graph (`include/aa_pipeline_scheduler.hpp`). `run(status)` executes one step of the graph, while `run()` executes all remaining steps as a single graph execution. The stages run on a Taskflow worker thread which is bound to the CUDA device that was selected when the pipeline started. The stages run in the same order as in the sequential runner of earlier versions (`aa_permitted_pipelines_generic`, now removed), so results are identical. Code that constructed `aa_permitted_pipelines_generic` directly can use `aa_taskflow_pipeline` instead, which takes the same constructor arguments.
 
 The task graph can be written in GraphViz format with `aa_pipeline_api::dump_graph()` after `ready()`, or with `--dump-graph file.dot` on the command line.
 

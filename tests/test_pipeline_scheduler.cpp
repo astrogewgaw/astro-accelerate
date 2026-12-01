@@ -3,7 +3,8 @@
  *
  * The scheduler is driven with mock stages that record their invocation in a
  * trace. The trace and the status sequence are compared against a reference
- * implementation of the step logic of aa_permitted_pipelines_generic, for
+ * implementation of the step logic of the former sequential runner
+ * (aa_permitted_pipelines_generic, removed), for
  * several pipeline shapes, with and without injected errors, in step mode and
  * in run_all mode.
  */
@@ -77,7 +78,9 @@ const std::vector<std::string> body_names     = {"range_begin",
                                                  "single_pulse_search",
                                                  "range_end"};
 
-/** Reference: the step logic of aa_permitted_pipelines_generic::run_pipeline.
+/** Reference: the step logic of the former sequential runner
+ * (aa_permitted_pipelines_generic::run_pipeline), which defined the
+ * contract of next(status).
  */
 bool reference_step(mock_pipeline& p, aa_pipeline_step_status& status) {
   p.record("prologue");

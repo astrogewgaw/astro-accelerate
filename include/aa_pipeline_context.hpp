@@ -36,10 +36,9 @@ namespace astroaccelerate {
  * \brief State shared by all stages of the pipeline (see
  * aa_pipeline_stages.hpp).
  * \details The context owns the strategies, the device and host buffers, the
- * loop cursors and the error state of one pipeline run. Runners (the
- * sequential aa_permitted_pipelines_generic and the Taskflow based
- * aa_taskflow_pipeline) only decide in which order the stages operate on the
- * context.
+ * loop cursors and the error state of one pipeline run. The runner
+ * (aa_taskflow_pipeline) only decides in which order the stages operate on
+ * the context.
  * \author AstroAccelerate team.
  */
 struct aa_pipeline_context {

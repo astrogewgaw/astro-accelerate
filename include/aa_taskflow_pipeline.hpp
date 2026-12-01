@@ -12,10 +12,10 @@ namespace astroaccelerate {
  * \class aa_taskflow_pipeline
  * \brief Runner that executes the pipeline stages through a Taskflow task
  * graph (see aa_pipeline_scheduler.hpp).
- * \details It runs the same stages (aa_pipeline_stages.hpp) in the same order
- * and with the same step semantics as aa_permitted_pipelines_generic: next()
- * runs one step of the graph, run_all() runs all remaining steps as a single
- * graph execution.
+ * \details It runs the stages of aa_pipeline_stages.hpp: next() runs one step
+ * of the graph (one time chunk and DM range, or one component after
+ * dedispersion), run_all() runs all remaining steps as a single graph
+ * execution.
  * \details The stages run on a Taskflow worker thread that is bound to the
  * CUDA device that was current on the thread that first ran the pipeline.
  * \details Taskflow is only used in the implementation file, so this header

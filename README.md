@@ -311,7 +311,6 @@ The command line offers further options (see `./astro-accelerate --help`):
 | `--log-level LEVEL` | Minimum level of logged messages: `dev_debug` (default), `debug`, `notice`, `warning` or `error`. |
 | `--log-file PATH` | Also write all log messages to a file. |
 | `-q`, `--quiet` | Only write warnings and errors to the console. |
-| `--runner taskflow\|legacy` | Pipeline runner (default: the `AA_PIPELINE_RUNNER` environment variable, then `taskflow`). |
 | `--dump-graph PATH` | Write the Taskflow task graph of the pipeline (GraphViz format). |
 | `--print-config` | Print the complete settings in TOML format and exit. |
 | `-V`, `--version` | Print the version. |

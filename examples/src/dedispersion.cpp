@@ -14,9 +14,9 @@
 #include "aa_ddtr_strategy.hpp"
 #include "aa_device_info.hpp"
 #include "aa_filterbank_metadata.hpp"
-#include "aa_permitted_pipelines_generic.hpp"
 #include "aa_pipeline_api.hpp"
 #include "aa_sigproc_input.hpp"
+#include "aa_taskflow_pipeline.hpp"
 
 using namespace astroaccelerate;
 

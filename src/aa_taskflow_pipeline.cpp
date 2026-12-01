@@ -41,10 +41,10 @@ private:
 
 /**
  * \brief Pick up a CUDA error left on the calling thread.
- * \details The CUDA "last error" is per thread. The sequential runner ran
- * setup() and all steps on the calling thread, so the step prologue also
- * reported errors left there (e.g. by setup()). The stages now run on a
- * worker thread, so the calling thread is checked here in the same way.
+ * \details The CUDA "last error" is per thread. setup() runs on the calling
+ * thread, while the stages, including the step prologue that checks for
+ * pending errors, run on a worker thread. Errors left on the calling thread
+ * (e.g. by setup()) are therefore picked up here.
  */
 void check_caller_cuda_error(aa_pipeline_context& ctx) {
   cudaError_t e = cudaGetLastError();
@@ -87,9 +87,9 @@ aa_pipeline_scheduler::description describe(aa_pipeline_context& ctx) {
       stage{"chunk_end", bind(stages::chunk_end)},
   };
 
-  // The range body is a linear chain, so execution is identical to the
-  // sequential runner. copy_to_host and single_pulse_search only read
-  // d_DDTR_output and are the first candidates to run concurrently.
+  // The range body is a linear chain, so the stages run strictly one after
+  // another. copy_to_host and single_pulse_search only read d_DDTR_output and
+  // are the first candidates to run concurrently.
   d.range_body = {
       stage{"range_begin", bind(stages::range_begin)},
       stage{"set_dedispersion_constants",

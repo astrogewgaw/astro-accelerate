@@ -53,8 +53,7 @@ struct command_line {
   std::string settings_file;
   std::string log_level = "dev_debug";
   std::string log_file;
-  bool        quiet = false;
-  std::string runner;
+  bool        quiet  = false;
   int         device = -1;
   std::string data_file;
   bool        print_config = false;
@@ -108,13 +107,6 @@ void add_options(CLI::App& app, command_line& cl) {
       ->group(overrides);
 
   auto* pipeline = "Pipeline";
-  app.add_option("--runner",
-                 cl.runner,
-                 "Pipeline runner: taskflow (default) or the sequential "
-                 "legacy runner. Defaults to the AA_PIPELINE_RUNNER "
-                 "environment variable if set")
-      ->check(CLI::IsMember({"taskflow", "legacy"}))
-      ->group(pipeline);
   app.add_option("--dump-graph",
                  cl.dump_graph_file,
                  "Write the Taskflow task graph of the pipeline to this file "
@@ -350,15 +342,6 @@ int main(int argc, char* argv[]) {
             std::to_string(ddtr_plan.user_dm(i).outBin));
   }
 
-  // Select the runner; without --runner, ready() honours the
-  // AA_PIPELINE_RUNNER environment variable and defaults to Taskflow.
-  if(cl.runner == "taskflow") {
-    pipeline_manager.set_runner(aa_pipeline_runner_type::taskflow);
-  }
-  else if(cl.runner == "legacy") {
-    pipeline_manager.set_runner(aa_pipeline_runner_type::legacy);
-  }
-
   // Check that all plans were bound and all strategies are valid. ready() also
   // creates the pipeline runner.
   if(pipeline_manager.ready()) {
@@ -375,13 +358,12 @@ int main(int argc, char* argv[]) {
     }
     else {
       LOG(log_level::warning,
-          "Could not write the task graph to " + cl.dump_graph_file +
-              " (it is only available for the Taskflow runner).");
+          "Could not write the task graph to " + cl.dump_graph_file);
     }
   }
 
-  // Run the whole pipeline. With the default runner all stages are executed
-  // as a single Taskflow task graph; ready() logs which runner was selected.
+  // Run the whole pipeline; all stages are executed as a single Taskflow task
+  // graph.
   bool success = pipeline_manager.run();
   if(success) {
     LOG(log_level::notice, "The pipeline finished successfully.");
