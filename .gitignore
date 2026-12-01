@@ -43,6 +43,9 @@ include/aa_version.hpp
 *.project
 *.cproject
 
+# clangd (local language server configuration)
+.clangd
+
 ## c++ gitignore
 # Prerequisites
 *.d

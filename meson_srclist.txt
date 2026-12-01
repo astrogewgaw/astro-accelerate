@@ -60,13 +60,14 @@ src/aa_host_cpu_msd.cpp
 src/aa_host_debug.cpp
 src/aa_host_export.cpp
 src/aa_host_fake_signal_generator.cpp
-src/aa_host_help.cpp
 src/aa_host_info.cpp
 src/aa_host_rfi.cpp
 src/aa_host_utilities.cpp
 src/aa_host_write_file.cpp
+src/aa_log.cpp
 src/aa_median.cpp
 src/aa_permitted_pipelines.cpp
+src/aa_pipeline_stages.cpp
 src/aa_pipeline_wrapper_functions.cpp
 src/aa_presto_input.cpp
 src/aa_py_analysis_plan.cpp
@@ -75,7 +76,9 @@ src/aa_py_ddtr_strategy.cpp
 src/aa_py_filterbank_metadata.cpp
 src/aa_py_pipeline_api.cpp
 src/aa_py_sigproc_input.cpp
+src/aa_settings.cpp
 src/aa_sigproc_input.cpp
+src/aa_taskflow_pipeline.cpp
 src/aa_timelog.cpp
 src/aa_welcome_notice.cpp
 src/aa_zero_dm.cpp

@@ -15,7 +15,8 @@ echo "=== Running astro-accelerate.sh script ==="
 input_file=$(readlink -f $1)
 
 # Name of the input_file, without a path and without file extension
-job_name=$(basename "$1" .txt)
+job_name=$(basename "$1")
+job_name=${job_name%.*} # strip the extension (.toml)
 
 # The current directory is assumed to contain the executable
 executable_directory=${ASTRO_ACCELERATE_EXECUTABLE_PATH}

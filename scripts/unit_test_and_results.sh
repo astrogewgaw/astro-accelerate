@@ -33,10 +33,11 @@ mkdir -p ${ASTRO_ACCELERATE_SCRIPTS_UNIT_TESTS_OUTPUT_PATH}/output/tests
 for i in $(ls $FIL_FILES_PATH/*.fil)
 do
     echo $i
-    cat ${ASTRO_ACCELERATE_REPOSITORY_PATH}/input_files/header > input.txt
-    echo "file $i" >> input.txt
+    # Settings file: the data file followed by the common settings.
+    printf '[input]\nfile = "%s"\n\n' "$i" > input.toml
+    cat ${ASTRO_ACCELERATE_REPOSITORY_PATH}/input_files/header.toml >> input.toml
     j=$(basename $i)
-    mv input.txt ${ASTRO_ACCELERATE_SCRIPTS_UNIT_TESTS_OUTPUT_PATH}/output/input_files/tests/$j.txt
+    mv input.toml ${ASTRO_ACCELERATE_SCRIPTS_UNIT_TESTS_OUTPUT_PATH}/output/input_files/tests/$j.toml
 done
 
 # Loop over all newly created input_files and run astro-accelerate.sh on each one

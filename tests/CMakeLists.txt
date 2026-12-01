@@ -10,3 +10,6 @@ include(tests/test_single_pulse_search_scan_1.cmake)
 include(tests/test_ddtr_fakesignal_single.cmake)
 include(tests/test_ddtr_fakesignal_period.cmake)
 
+include(tests/test_pipeline_scheduler.cmake)
+include(tests/test_log_facility.cmake)
+include(tests/test_settings.cmake)

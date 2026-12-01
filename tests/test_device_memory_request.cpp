@@ -1,23 +1,18 @@
 #include <iostream>
 #include <sstream>
 
-#include "aa_device_info.hpp"
-
-using namespace astroaccelerate;
-
 int main(int argc, char* argv[]) {
-  //aa_device_info& device_info = aa_device_info::instance();
+  // aa_device_info& device_info = aa_device_info::instance();
 
   if(!argc) {
     std::cout << "Fail." << std::endl;
     return 0;
   }
-  
-  
+
   std::stringstream s1;
   s1 << argv[1];
   /*
-  
+
   size_t tmp = 0;
   s1 >> tmp;
   const size_t test_request = tmp;
@@ -30,6 +25,6 @@ int main(int argc, char* argv[]) {
   */
 
   std::cout << "Runs." << std::endl;
-  
+
   return 0;
 }

@@ -7,7 +7,17 @@ Astro-Accelerate depends on the CUDA libraries, and in particular the following 
    * cuFFT
    * cuRAND
 
-The minimum device architecture supported is `3.5` and above.
+It also uses the following third-party libraries, which the CMake build obtains with
+[CPM.cmake](https://github.com/cpm-cmake/CPM.cmake) (pinned versions are declared in
+`cmake/Dependencies.cmake`; installed packages of these versions are used if found):
+   * [Taskflow](https://github.com/taskflow/taskflow) (task graph of the pipeline stages)
+   * [spdlog](https://github.com/gabime/spdlog) (logging, only used in `src/aa_log.cpp`)
+   * [toml++](https://github.com/marzer/tomlplusplus) (settings files, only used in `src/aa_settings.cpp`)
+   * [CLI11](https://github.com/CLIUtils/CLI11) (command line of the executable, only used in `src/aa_main.cpp`)
+
+None of them appears in the public headers of the library, and none of them is used in CUDA sources.
+
+The minimum device architecture supported is `5.0` and above (CUDA 12 no longer supports `3.x`).
 
 Do not introduce any new dependencies on any other product without consultation.
 

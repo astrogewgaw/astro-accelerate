@@ -1,7 +1,38 @@
 # Check if cmake has the required version
-CMAKE_MINIMUM_REQUIRED(VERSION 3.9.0 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.24 FATAL_ERROR)
 
-project(astro-accelerate)
+# Translate the CUDA_ARCH option into CMAKE_CUDA_ARCHITECTURES.
+# This has to happen before project() enables the CUDA language, otherwise
+# CMake caches the compiler default architectures. CUDA_ARCH always takes
+# precedence, so that re-running CMake keeps the requested architectures.
+set(CUDA_ARCH "ALL" CACHE STRING
+	"CUDA architectures: ALL, native, or a semicolon separated list such as 7.5;8.6")
+message("-- INFO: CUDA_ARCH is ${CUDA_ARCH}.")
+message("-- INFO: The target CUDA architecture can be specified using:")
+message("-- INFO:   -DCUDA_ARCH=\"<arch>\"")
+message("-- INFO: where <arch> is one or more of:")
+message("-- INFO:   5.0, 5.2, 6.0, 6.1, 6.2, 7.0, 7.5, 8.0, 8.6, 8.9, 9.0, native or ALL.")
+message("-- INFO: Separate multiple architectures with semicolons.")
+set(AA_CUDA_ARCHITECTURES "")
+foreach(ARCH ${CUDA_ARCH})
+	if(ARCH MATCHES "^(ALL|[Aa]ll)$")
+		list(APPEND AA_CUDA_ARCHITECTURES 50 52 60 61 62 70 75 80 86 89 90)
+	elseif(ARCH MATCHES "^(native|NATIVE)$")
+		list(APPEND AA_CUDA_ARCHITECTURES native)
+	elseif(ARCH MATCHES "^[0-9]+\\.[0-9]$")
+		string(REPLACE "." "" ARCH_NUMBER "${ARCH}")
+		list(APPEND AA_CUDA_ARCHITECTURES ${ARCH_NUMBER})
+	elseif(ARCH MATCHES "^[0-9][0-9]+$")
+		list(APPEND AA_CUDA_ARCHITECTURES ${ARCH})
+	else()
+		message(FATAL_ERROR "-- CUDA_ARCH ${ARCH} not recognised or not defined")
+	endif()
+endforeach()
+list(REMOVE_DUPLICATES AA_CUDA_ARCHITECTURES)
+set(CMAKE_CUDA_ARCHITECTURES ${AA_CUDA_ARCHITECTURES} CACHE STRING
+	"CUDA architectures (set through CUDA_ARCH)" FORCE)
+
+project(astro-accelerate LANGUAGES CXX CUDA)
 set(PROJECT_NAME astro-accelerate)
 set(PROJECT_VERSION 1.3.1)	# Tagged release version
 set(PROJECT_LIB_NAME ASTRO_ACCELERATE)
@@ -9,18 +40,15 @@ set(PROJECT_LIB_NAME ASTRO_ACCELERATE)
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(JoinPaths)
 
-if(POLICY CMP0076)
-    cmake_policy(SET CMP0076 NEW)
-endif()
-
-if(POLICY CMP0074)
-    cmake_policy(SET CMP0074 NEW)
-endif()
-
-if(POLICY CMP0126)
-    cmake_policy(SET CMP0126 NEW)
-endif()
-
+# Language standards
+# Host code is C++20 because Taskflow 4 requires it. Device code stays at
+# C++17; Taskflow headers are only included from host (.cpp) sources.
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_CUDA_STANDARD 17)
+set(CMAKE_CUDA_STANDARD_REQUIRED ON)
+set(CMAKE_CUDA_EXTENSIONS OFF)
 
 # Set date and time of build
 string(TIMESTAMP ASTRO_ACCELERATE_BUILD_DATE_UTC "%d/%m/%Y" UTC)
@@ -28,9 +56,11 @@ string(TIMESTAMP ASTRO_ACCELERATE_BUILD_TIME_UTC "%H:%M:%S" UTC)
 if(NOT ASTRO_ACCELERATE_BUILD_DATE_UTC)
 set(ASTRO_ACCELERATE_BUILD_DATE_UTC "EMPTY")
 endif()
+if(NOT ASTRO_ACCELERATE_BUILD_TIME_UTC)
+set(ASTRO_ACCELERATE_BUILD_TIME_UTC "EMPTY")
+endif()
 
 # Setup Doxygen
-cmake_policy(SET CMP0012 NEW)
 option(ENABLE_DOCS "Enable docs" OFF)
 if(${ENABLE_DOCS})
 	message("-- INFO: DOCS enabled.")
@@ -50,171 +80,88 @@ if(GIT_FOUND)
   	          WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
 		  OUTPUT_VARIABLE GIT_COMMIT_HASH
 		  OUTPUT_STRIP_TRAILING_WHITESPACE)
-		  
-endif()
-add_definitions("-DGIT_COMMIT_HASH=${GIT_COMMIT_HASH}")
-
-if(NOT ASTRO_ACCELERATE_BUILD_TIME_UTC)
-set(ASTRO_ACCELERATE_BUILD_TIME_UTC "EMPTY")
 endif()
 
-find_package(CUDA REQUIRED)
+# Dependencies
+find_package(CUDAToolkit REQUIRED)
+find_package(OpenMP REQUIRED COMPONENTS CXX)
+# Third-party libraries (Taskflow, spdlog, toml++, CLI11), see cmake/Dependencies.cmake
+include(cmake/Dependencies.cmake)
 
-# Set NVCC flags
-set(PROJECT_BASE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
-set(CUDA_LINK_LIBRARIES_KEYWORD PUBLIC)
-set(CUDA_PROPAGATE_HOST_FLAGS OFF)
-set(CUDA_NVCC_FLAGS ${CUDA_NVCC_FLAGS})
-
-list(APPEND CUDA_NVCC_FLAGS --use_fast_math)
-list(APPEND CUDA_NVCC_FLAGS -g;)
-list(APPEND CUDA_NVCC_FLAGS -Xptxas -O3 -std=c++11;)
-list(APPEND CUDA_NVCC_FLAGS -lineinfo;)
-list(APPEND CUDA_NVCC_FLAGS -Xcompiler;-O3;)
-list(APPEND CUDA_NVCC_FLAGS -Xcompiler;-fopenmp;)
-list(APPEND CUDA_NVCC_FLAGS -Xcompiler;-lm;)
-list(APPEND CUDA_NVCC_FLAGS -Xcompiler;-Wall;)
-list(APPEND CMAKE_CXX_FLAGS "-std=c++11 -O3 -lm -Wall -Wpedantic -Wextra -fopenmp")
-
-if(NOT DEFINED CUDA_ARCH)  
-	set(CUDA_ARCH "ALL")
-	message("-- INFO: Setting CUDA_ARCH to ALL.")
-	message("-- INFO: The target CUDA architecture can be specified using:")
-	message("-- INFO:   -DCUDA_ARCH=\"<arch>\"")
-	message("-- INFO: where <arch> is one or more of:")
-	message("-- INFO:   3.5, 3.7, 5.0, 5.2, 6.0, 6.1, 6.2, 7.0, 7.5, 8.6, 9.0 or ALL.")
-	message("-- INFO: Separate multiple architectures with semicolons.")
-endif()
-
-foreach(ARCH ${CUDA_ARCH})
-	if(ARCH MATCHES ALL|[Aa]ll)
-		message("-- INFO: Building CUDA device code for Kepler,")
-		message("-- INFO: Maxwell and Pascal architectures")
-	   	list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_35,code=sm_35)
-		list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_37,code=sm_37)
-	   	list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_50,code=sm_50)
-	   	list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_52,code=sm_52)
-	   	list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_60,code=sm_60)
-	   	list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_61,code=sm_61)
-	   	list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_62,code=sm_62)
-		list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_70,code=sm_70)
-		list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_75,code=sm_75)
-		list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_80,code=sm_80)
-		list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_86,code=sm_86)
-		list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_90,code=sm_90)
-		set(ASTRO_ACCELERATE_CUDA_ARCH_VERSION "35,37,50,52,60,61,62,70,75,80,86,90")
-		set(ASTRO_ACCELERATE_CUDA_SM_VERSION "35,37,50,52,60,61,62,70,75,80,86,90")
-	elseif(ARCH MATCHES 3.5)
-		message("-- INFO: Building CUDA device code for architecture 3.5")
-		list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_35,code=sm_35)
-		set(ASTRO_ACCELERATE_CUDA_ARCH_VERSION "35")
-		set(ASTRO_ACCELERATE_CUDA_SM_VERSION "35")
-	elseif(ARCH MATCHES 3.7)
-		message("-- INFO: Building CUDA device code for architecture 3.7")
-		list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_37,code=sm_37)
-		set(ASTRO_ACCELERATE_CUDA_ARCH_VERSION "37")
-		set(ASTRO_ACCELERATE_CUDA_SM_VERSION "37")
-	elseif(ARCH MATCHES 5.0)
-		message("-- INFO: Building CUDA device code for architecture 5.0")
-		list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_50,code=sm_50)
-		set(ASTRO_ACCELERATE_CUDA_ARCH_VERSION "50")
-		set(ASTRO_ACCELERATE_CUDA_SM_VERSION "50")
-	elseif(ARCH MATCHES 5.2)
-		message("-- INFO: Building CUDA device code for architecture 5.2")
-		list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_52,code=sm_52)
-		set(ASTRO_ACCELERATE_CUDA_ARCH_VERSION "52")
-		set(ASTRO_ACCELERATE_CUDA_SM_VERSION "52")
-	elseif(ARCH MATCHES 6.0)
-		message("-- INFO: Building CUDA device code for architecture 6.0")
-		list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_60,code=sm_60)
-		set(ASTRO_ACCELERATE_CUDA_ARCH_VERSION "60")
-		set(ASTRO_ACCELERATE_CUDA_SM_VERSION "60")
-	elseif(ARCH MATCHES 6.1)
-		message("-- INFO: Building CUDA device code for architecture 6.1")
-		list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_61,code=sm_61)
-		set(ASTRO_ACCELERATE_CUDA_ARCH_VERSION "61")
-		set(ASTRO_ACCELERATE_CUDA_SM_VERSION "61")
-	elseif(ARCH MATCHES 6.2)
-		message("-- INFO: Building CUDA device code for architecture 6.2")
-		list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_62,code=sm_62)
-		set(ASTRO_ACCELERATE_CUDA_ARCH_VERSION "62")
-		set(ASTRO_ACCELERATE_CUDA_SM_VERSION "62")
-	elseif(ARCH MATCHES 7.0)
-		message("-- INFO: Building CUDA device code for architecture 7.0")
-		list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_70,code=sm_70)
-		set(ASTRO_ACCELERATE_CUDA_ARCH_VERSION "70")
-		set(ASTRO_ACCELERATE_CUDA_SM_VERSION "70")
-	elseif(ARCH MATCHES 7.5)
-		message("-- INFO: Building CUDA device code for architecture 7.5")
-		list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_75,code=sm_75)
-		set(ASTRO_ACCELERATE_CUDA_ARCH_VERSION "75")
-		set(ASTRO_ACCELERATE_CUDA_SM_VERSION "75")
-	elseif(ARCH MATCHES 8.0)
-		message("-- INFO: Building CUDA device code for architecture 8.0")
-		list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_80,code=sm_80)
-		set(ASTRO_ACCELERATE_CUDA_ARCH_VERSION "80")
-		set(ASTRO_ACCELERATE_CUDA_SM_VERSION "80")
-	elseif(ARCH MATCHES 8.6)
-		message("-- INFO: Building CUDA device code for architecture 8.6")
-		list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_86,code=sm_86)
-		set(ASTRO_ACCELERATE_CUDA_ARCH_VERSION "86")
-		set(ASTRO_ACCELERATE_CUDA_SM_VERSION "86")
-	elseif(ARCH MATCHES 9.0)
-		message("-- INFO: Building CUDA device code for architecture 9.0")
-		list(APPEND CUDA_NVCC_FLAGS -gencode arch=compute_90,code=sm_90)
-		set(ASTRO_ACCELERATE_CUDA_ARCH_VERSION "90")
-		set(ASTRO_ACCELERATE_CUDA_SM_VERSION "90")
-	else()
-	message(FATAL_ERROR "-- CUDA_ARCH ${ARCH} not recognised or not defined")
-	endif()
-endforeach()
+# Values used by the configured version header
+set(CUDA_VERSION_MAJOR ${CUDAToolkit_VERSION_MAJOR})
+set(CUDA_VERSION_MINOR ${CUDAToolkit_VERSION_MINOR})
+set(CUDA_VERSION_STRING ${CUDAToolkit_VERSION})
+string(REPLACE ";" "," ASTRO_ACCELERATE_CUDA_ARCH_VERSION "${CMAKE_CUDA_ARCHITECTURES}")
+set(ASTRO_ACCELERATE_CUDA_SM_VERSION "${ASTRO_ACCELERATE_CUDA_ARCH_VERSION}")
+message("-- INFO: Building CUDA device code for architectures ${CMAKE_CUDA_ARCHITECTURES}")
 
 option(LOGGING_FACILITY "Enable logging facility" ON)
 if(${LOGGING_FACILITY})
-        message("-- INFO: LOGGING_FACILITY ON")
-	add_definitions(-DASTRO_ACCELERATE_LOGGING_FACILITY_ENABLE=1)
+	message("-- INFO: LOGGING_FACILITY ON")
+	set(AA_LOGGING_FACILITY_VALUE 1)
 else()
 	message("-- INFO: LOGGING_FACILITY OFF")
-	add_definitions(-DASTRO_ACCELERATE_LOGGING_FACILITY_ENABLE=0)
+	set(AA_LOGGING_FACILITY_VALUE 0)
 endif()
 
 # Configure file
 list(APPEND CMAKE_PREFIX_PATH "${PROJECT_SOURCE_DIR}/cmake")
 configure_file("${PROJECT_SOURCE_DIR}/cmake/version.h.in" "${PROJECT_SOURCE_DIR}/include/aa_version.hpp")
-add_definitions("-DASTRO_ACCELERATE_VERSION_H_DEFINED=1")
 
 # Python configure file
 configure_file("${PROJECT_SOURCE_DIR}/cmake/py_astro_accelerate.py.in" "${PROJECT_SOURCE_DIR}/python/py_astro_accelerate.py")
 
+# Compile definitions and options shared by the library, the executable,
+# the examples and the tests. Consumers get them by linking against
+# astroaccelerate_options (transitively through astroaccelerate).
+add_library(astroaccelerate_options INTERFACE)
+target_compile_definitions(astroaccelerate_options INTERFACE
+	GIT_COMMIT_HASH=${GIT_COMMIT_HASH}
+	ASTRO_ACCELERATE_LOGGING_FACILITY_ENABLE=${AA_LOGGING_FACILITY_VALUE}
+	ASTRO_ACCELERATE_VERSION_H_DEFINED=1
+)
+target_compile_options(astroaccelerate_options INTERFACE
+	$<$<COMPILE_LANGUAGE:CXX>:-O3 -Wall -Wpedantic -Wextra>
+	$<$<COMPILE_LANGUAGE:CUDA>:--use_fast_math -g -lineinfo -Xptxas=-O3 -Xcompiler=-O3,-Wall -Wno-deprecated-gpu-targets>
+)
+target_include_directories(astroaccelerate_options INTERFACE
+	$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
+	$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}>
+	$<INSTALL_INTERFACE:include/aa>
+)
+target_link_libraries(astroaccelerate_options INTERFACE
+	CUDA::cudart
+	CUDA::cufft
+	CUDA::curand
+	OpenMP::OpenMP_CXX
+)
+# nvcc does not accept the host OpenMP flag directly
+target_compile_options(astroaccelerate_options INTERFACE
+	$<$<COMPILE_LANGUAGE:CUDA>:-Xcompiler=-fopenmp>
+)
 
 # Status information
-message(STATUS "Using: ${CMAKE_CXX_COMPILER} with compiler ID ${CMAKE_CXX_COMPILER_ID} and compiler version ${CXX_VERSION}")
-message(STATUS "Using CXX compilation flags: ${CMAKE_CXX_FLAGS}")
-message(STATUS "Using CUDA NVCC flags ${CUDA_NVCC_FLAGS}")
-
-# Include and linker directories
-link_directories(${CUDA_LIBRARY_DIRS})
-include_directories(include/)
-include_directories(${PROJECT_BASE_DIR})
-include_directories($ENV{CUDA_INSTALL_PATH}/include/)
-include_directories($ENV{CUDA_INSTALL_PATH}/samples/common/inc/)
-include_directories(${CUDA_LIBRARY_DIRS})
+message(STATUS "Using: ${CMAKE_CXX_COMPILER} with compiler ID ${CMAKE_CXX_COMPILER_ID} and compiler version ${CMAKE_CXX_COMPILER_VERSION}")
+message(STATUS "Using: ${CMAKE_CUDA_COMPILER} version ${CMAKE_CUDA_COMPILER_VERSION}")
 
 # CUDA library object
-file(GLOB_RECURSE GPU_SOURCE_FILES "src/*.cu" "src/*.cpp")
-cuda_add_library(astroaccelerate SHARED ${GPU_SOURCE_FILES})
-target_link_libraries(astroaccelerate PRIVATE ${CUDA_LIBRARIES} ${CUDA_CUFFT_LIBRARIES} ${CUDA_curand_LIBRARY})
-set_target_properties(astroaccelerate PROPERTIES CUDA_SEPARABLE_COMPILATION OFF)
-set_target_properties(astroaccelerate PROPERTIES POSITION_INDEPENDENT_CODE ON)
-set_target_properties(astroaccelerate PROPERTIES BUILD_SHARED_LIBS ON)
-
+file(GLOB_RECURSE GPU_SOURCE_FILES CONFIGURE_DEPENDS "src/*.cu" "src/*.cpp")
+list(FILTER GPU_SOURCE_FILES EXCLUDE REGEX ".*/src/aa_main\\.cpp$")
+add_library(astroaccelerate SHARED ${GPU_SOURCE_FILES})
+target_link_libraries(astroaccelerate PUBLIC astroaccelerate_options)
+# Only used inside the library; not part of the public headers.
+target_link_libraries(astroaccelerate PRIVATE Taskflow::Taskflow spdlog::spdlog tomlplusplus::tomlplusplus)
+set_target_properties(astroaccelerate PROPERTIES
+	CUDA_SEPARABLE_COMPILATION OFF
+	POSITION_INDEPENDENT_CODE ON
+)
 
 # Standalone executable to link against CUDA library
-file(GLOB_RECURSE SOURCE_FILES "src/aa_main.cpp")
-add_executable(${PROJECT_NAME} ${SOURCE_FILES})
-target_link_libraries(${PROJECT_NAME} PRIVATE astroaccelerate)
+add_executable(${PROJECT_NAME} src/aa_main.cpp)
+target_link_libraries(${PROJECT_NAME} PRIVATE astroaccelerate CLI11::CLI11)
 
-install(TARGETS ${PROJECT_NAME} EXPORT ${PROJECT_NAME}Config
+install(TARGETS ${PROJECT_NAME} astroaccelerate astroaccelerate_options EXPORT ${PROJECT_NAME}Config
 	ARCHIVE DESTINATION lib
 	LIBRARY DESTINATION lib
 	RUNTIME DESTINATION bin
@@ -226,7 +173,7 @@ FILES_MATCHING PATTERN "*.hpp")
 
 # Create/export CMAKE config file for dependency
 install(EXPORT ${PROJECT_NAME}Config DESTINATION cmake)
-export(TARGETS ${PROJECT_NAME} FILE ${PROJECT_NAME}Config.cmake)
+export(TARGETS ${PROJECT_NAME} astroaccelerate astroaccelerate_options FILE ${PROJECT_NAME}Config.cmake)
 
 # Create pkg_config
 join_paths(CMAKE_INSTALL_LIBDIR "lib/pkgconfig" "${prefix}")
