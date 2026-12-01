@@ -4,8 +4,6 @@
 #include "aa_log.hpp"
 #include "aa_params.hpp"
 
-#include <stdio.h>
-
 #include "aa_fdas_plan.hpp"
 #include "aa_strategy.hpp"
 

@@ -2,10 +2,6 @@
 
 #include <cuda_profiler_api.h>
 #include <cufft.h>
-#include <errno.h>
-#include <fstream>
-#include <iomanip>
-#include <iostream>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -13,13 +9,10 @@
 
 #include "aa_device_MSD.hpp"
 #include "aa_device_peak_find.hpp"
-#include "aa_fdas.hpp"
 #include "aa_fdas_host.hpp"
-#include "aa_fdas_test_parameters.hpp"
 #include "aa_fdas_util.hpp"
 #include "aa_log.hpp"
 #include "aa_params.hpp"
-#include "presto.hpp"
 #include "presto_funcs.hpp"
 
 namespace astroaccelerate {
@@ -29,24 +22,24 @@ namespace astroaccelerate {
  * \brief Users should not interact with this function directly. Instead they
  * should use aa_fdas_plan and aa_fdas_strategy.
  */
-void acceleration_fdas(int              range,
-                       int              nsamp,
-                       int              max_ndms,
-                       int              processed,
-                       float            cutoff,
-                       float***         output_buffer,
-                       int const* const ndms,
-                       int*             inBin,
-                       float*           dm_low,
-                       float*           dm_high,
-                       float*           dm_step,
-                       float            tsamp,
-                       const bool       enable_custom_fft,
-                       const bool       enable_inbin,
-                       const bool       enable_norm,
-                       float            sigma_constant,
-                       const bool       enable_output_ffdot_plan,
-                       const bool       enable_output_fdas_list) {
+void acceleration_fdas(int                     range,
+                       [[maybe_unused]] int    nsamp,
+                       [[maybe_unused]] int    max_ndms,
+                       int                     processed,
+                       [[maybe_unused]] float  cutoff,
+                       float***                output_buffer,
+                       int const* const        ndms,
+                       int*                    inBin,
+                       float*                  dm_low,
+                       [[maybe_unused]] float* dm_high,
+                       float*                  dm_step,
+                       float                   tsamp,
+                       const bool              enable_custom_fft,
+                       const bool              enable_inbin,
+                       const bool              enable_norm,
+                       float                   sigma_constant,
+                       const bool              enable_output_ffdot_plan,
+                       const bool              enable_output_fdas_list) {
 
   astroaccelerate::fdas_params params;
   // fdas_new_acc_sig acc_sig;
@@ -186,7 +179,6 @@ void acceleration_fdas(int              range,
     // Determining memory usage
     size_t mem_tot_needed = 0;
     double gbyte          = 1024.0 * 1024.0 * 1024.0;
-    float  mbyte          = gbyte / 1024.0;
     size_t mfree, mtotal;
 
     if(cmdargs.basic)

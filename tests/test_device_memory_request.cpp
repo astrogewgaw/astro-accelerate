@@ -1,10 +1,6 @@
 #include <iostream>
 #include <sstream>
 
-#include "aa_device_info.hpp"
-
-using namespace astroaccelerate;
-
 int main(int argc, char* argv[]) {
   // aa_device_info& device_info = aa_device_info::instance();
 

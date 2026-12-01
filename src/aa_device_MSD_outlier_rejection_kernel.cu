@@ -171,7 +171,7 @@ __global__ void MSD_BLN_grid_outlier_rejection_new(float* d_input,
     float jv, Mt;
 
     pos = threadIdx.x;
-    if(size > blockDim.x) {
+    if((unsigned int)size > blockDim.x) {
       M = 0;
       S = 0;
       j = 0;
@@ -314,7 +314,7 @@ MSD_BLN_grid_calculate_partials(float const* __restrict__ d_input,
   // first we must load initial values
   // j=Neco;
   for(int i = (blockDim.x >> 1); i > HALF_WARP; i = i >> 1) {
-    if(threadIdx.x < i) {
+    if(threadIdx.x < (unsigned int)i) {
       j     = j * 2;
       ftemp = (M - Ms_Ss[i + threadIdx.x]);
       S = S + Ms_Ss[blockDim.x + i + threadIdx.x] + (1.0f / j) * ftemp * ftemp;
@@ -374,7 +374,7 @@ MSD_BLN_grid_outlier_rejection(float const* __restrict__ d_input,
   //----------------------------------------------
   //---- Calculation of the initial MSD
   pos = threadIdx.x;
-  if(size > blockDim.x) {
+  if((unsigned int)size > blockDim.x) {
     M   = __ldg(&d_input[3 * pos]);
     S   = __ldg(&d_input[3 * pos + 1]);
     j   = nElements;
@@ -397,7 +397,7 @@ MSD_BLN_grid_outlier_rejection(float const* __restrict__ d_input,
     // now all threads had saved their work, reduction follows
     // first we must load initial values
     for(int i = (blockDim.x >> 1); i > HALF_WARP; i = i >> 1) {
-      if(threadIdx.x < i) {
+      if(threadIdx.x < (unsigned int)i) {
         jv    = js[i + threadIdx.x];
         ftemp = (jv / j * M - Ms[i + threadIdx.x]);
         S     = S + Ss[i + threadIdx.x] + (j / (jv * (j + jv))) * ftemp * ftemp;
@@ -457,7 +457,7 @@ MSD_BLN_grid_outlier_rejection(float const* __restrict__ d_input,
   //---- Iterations with outlier rejection
   for(int f = 0; f < 5; f++) {
     pos = threadIdx.x;
-    if(size > blockDim.x) {
+    if((unsigned int)size > blockDim.x) {
       M = 0;
       S = 0;
       j = 0;
@@ -490,7 +490,7 @@ MSD_BLN_grid_outlier_rejection(float const* __restrict__ d_input,
       // now all threads had saved their work, reduction follows
       // first we must load initial values
       for(int i = (blockDim.x >> 1); i > HALF_WARP; i = i >> 1) {
-        if(threadIdx.x < i) {
+        if(threadIdx.x < (unsigned int)i) {
           jv = js[i + threadIdx.x];
           if(jv != 0) {
             if(j == 0) {

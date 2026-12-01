@@ -1,5 +1,5 @@
 #include "aa_device_convolution.hpp"
-#include <vector>
+#include "aa_device_convolution_kernel.hpp"
 
 namespace astroaccelerate {
 

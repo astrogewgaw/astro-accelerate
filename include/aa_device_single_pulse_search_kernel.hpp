@@ -1,8 +1,6 @@
 #ifndef ASTRO_ACCELERATE_AA_DEVICE_SINGLE_PULSE_SEARCH_KERNEL_HPP
 #define ASTRO_ACCELERATE_AA_DEVICE_SINGLE_PULSE_SEARCH_KERNEL_HPP
 
-#include "aa_params.hpp"
-
 namespace astroaccelerate {
 
 /** \brief Kernel wrapper function for PD_SEARCH_GPU kernel function. */

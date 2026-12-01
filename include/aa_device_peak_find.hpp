@@ -7,8 +7,6 @@
 #include <vector>
 
 #include "aa_device_BC_plan.hpp"
-#include "aa_device_peak_find_kernel.hpp"
-#include "aa_params.hpp"
 
 namespace astroaccelerate {
 

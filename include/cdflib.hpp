@@ -1,8 +1,6 @@
 #ifndef ASTRO_ACCELERATE_CDFLIB_HPP
 #define ASTRO_ACCELERATE_CDFLIB_HPP
 
-#include "ipmpar.hpp"
-
 namespace astroaccelerate {
 
 /**

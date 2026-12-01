@@ -8,8 +8,10 @@
  * -lcudart dedispersion.cpp -o test
  */
 
+#include "aa_ddtr_plan.hpp"
 #include "aa_pipeline_wrapper_functions.hpp"
 #include "aa_sigproc_input.hpp"
+#include <iostream>
 
 using namespace astroaccelerate;
 

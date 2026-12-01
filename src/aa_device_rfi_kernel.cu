@@ -1,11 +1,12 @@
-#include "aa_params.hpp"
 #include <cuda.h>
 #include <cuda_runtime.h>
 
 namespace astroaccelerate {
 
 //{{{ zero dm kernel - needs cleaning and optimizing // WA 21/10/16
-__global__ void rfi_gpu_kernel(unsigned short* d_input, int nchans, int nsamp) {
+__global__ void rfi_gpu_kernel(unsigned short*      d_input,
+                               [[maybe_unused]] int nchans,
+                               int                  nsamp) {
 
   int c = blockIdx.x * blockDim.x + threadIdx.x;
 

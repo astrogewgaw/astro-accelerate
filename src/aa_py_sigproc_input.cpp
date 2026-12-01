@@ -1,5 +1,4 @@
 #include "aa_py_sigproc_input.hpp"
-#include <iostream>
 namespace astroaccelerate {
 namespace python {
 extern "C" {

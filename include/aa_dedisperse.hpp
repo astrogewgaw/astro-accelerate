@@ -2,14 +2,10 @@
 #define ASTRO_ACCELERATE_AA_DEDISPERSE_HPP
 
 #include <math.h>
-#include <stdio.h>
 #include <vector_types.h>
 
 #include <cuda.h>
 #include <cuda_runtime.h>
-
-#include "aa_device_dedispersion_kernel.hpp"
-#include "aa_params.hpp"
 
 namespace astroaccelerate {
 

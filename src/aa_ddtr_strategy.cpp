@@ -137,14 +137,12 @@ bool aa_ddtr_strategy::strategy(const aa_ddtr_plan& plan,
   }
 
   for(int i = 0; i < (int)range; i++) {
-    float n;
-    modff((((int)((plan.user_dm(i).high - plan.user_dm(i).low) /
-                  plan.user_dm(i).step) +
-            SDIVINDM) /
-           SDIVINDM),
-          &n); // This calculates number of SDIVINDM blocks per DM range
-    m_ndms[i] =
-        (int)((int)n * SDIVINDM); // This is number of DM trial per DM range
+    // Number of SDIVINDM blocks per DM range
+    const int n = ((int)((plan.user_dm(i).high - plan.user_dm(i).low) /
+                         plan.user_dm(i).step) +
+                   SDIVINDM) /
+                  SDIVINDM;
+    m_ndms[i]   = n * SDIVINDM; // This is number of DM trial per DM range
     if(m_max_ndms < m_ndms[i])
       m_max_ndms = m_ndms[i]; // looking for maximum number of DM trials for
                               // memory allocation
@@ -228,7 +226,7 @@ bool aa_ddtr_strategy::strategy(const aa_ddtr_plan& plan,
   LOG(log_level::dev_debug,
       "Diagonal DM:\t" +
           std::to_string((tsamp * nchans * 0.0001205 *
-                          powf((fch1 + (foff * (nchans / 2))), 3.0)) /
+                          powf((fch1 + (foff * (nchans / 2.0f))), 3.0)) /
                          (-foff * nchans)));
   if(m_maxshift >= nsamp) {
     LOG(log_level::error,

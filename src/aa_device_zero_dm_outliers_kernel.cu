@@ -3,7 +3,6 @@
 #include "aa_params.hpp"
 #include <cuda.h>
 #include <cuda_runtime.h>
-#include <stdio.h>
 
 namespace astroaccelerate {
 
@@ -49,7 +48,7 @@ Reduce_SM(float* M, float* S, int* j, float* s_par_MSD, int* s_par_nElements) {
   (*j) = s_par_nElements[threadIdx.x];
 
   for(int i = (blockDim.x >> 1); i > HALF_WARP; i = i >> 1) {
-    if(threadIdx.x < i) {
+    if(threadIdx.x < (unsigned int)i) {
       jv = s_par_nElements[i + threadIdx.x];
       if(jv != 0) {
         if((*j) == 0) {
@@ -245,8 +244,8 @@ __global__ void zero_dm_outliers_kernel_channels(unsigned short* d_input,
   }
 
   for(int c = 0; c < x_steps; c++) {
-    if((c * blockDim.x + threadIdx.x) < nchans) {
-      unsigned short value;
+    if((c * blockDim.x + threadIdx.x) < (unsigned int)nchans) {
+      unsigned short value = 0;
       float          result =
           (float)d_input[blockIdx.x * nchans + c * blockDim.x + threadIdx.x] -
           mean + normalization_factor[c * blockDim.x + threadIdx.x];
@@ -283,8 +282,9 @@ __global__ void zero_dm_outliers_kernel_channels(unsigned short* d_input,
  * \brief Dristribution based RFI removal.
  * \todo Needs cleaning and optimizing (WA 07/08/18)
  */
-__global__ void
-zero_dm_outliers_kernel_one(unsigned short* d_input, int nchans, int nsamp) {
+__global__ void zero_dm_outliers_kernel_one(unsigned short*      d_input,
+                                            int                  nchans,
+                                            [[maybe_unused]] int nsamp) {
 
   int t = blockIdx.x * blockDim.x + threadIdx.x;
 
@@ -330,7 +330,7 @@ zero_dm_outliers_kernel_one(unsigned short* d_input, int nchans, int nsamp) {
   // Set channel values to default mean or calculated mean
   if(count == 0 || iters > ITER || mean == 0.0f || stdev == 0.0f) {
     for(int c = 0; c < nchans; c++) {
-      d_input[t * nchans + c] = MEAN;
+      d_input[t * nchans + c] = (unsigned short)MEAN;
     }
     g_mean[threadIdx.x] = mean = MEAN;
     g_stdev[threadIdx.x] = stdev = 0.0f;
@@ -348,7 +348,7 @@ zero_dm_outliers_kernel_one(unsigned short* d_input, int nchans, int nsamp) {
 
   sum_squares = 0.0f;
 
-  for(int i = 0; i < blockDim.x; i++) {
+  for(int i = 0; (unsigned int)i < blockDim.x; i++) {
     mean_of_mean += g_mean[i];
     sum_squares += (g_mean[i] * g_mean[i]);
   }
@@ -366,7 +366,7 @@ zero_dm_outliers_kernel_one(unsigned short* d_input, int nchans, int nsamp) {
 
   sum_squares = 0.0f;
 
-  for(int i = 0; i < blockDim.x; i++) {
+  for(int i = 0; (unsigned int)i < blockDim.x; i++) {
     mean_of_stdev += g_stdev[i];
     sum_squares += (g_stdev[i] * g_stdev[i]);
   }
@@ -381,13 +381,13 @@ zero_dm_outliers_kernel_one(unsigned short* d_input, int nchans, int nsamp) {
   if((g_mean[threadIdx.x] - mean_of_mean) > m_cutoff ||
      (g_mean[threadIdx.x] - mean_of_mean) < -m_cutoff) {
     for(int c = 0; c < nchans; c++) {
-      d_input[t * nchans + c] = MEAN;
+      d_input[t * nchans + c] = (unsigned short)MEAN;
     }
   }
   else if((g_stdev[threadIdx.x] - mean_of_stdev) > s_cutoff ||
           (g_stdev[threadIdx.x] - mean_of_stdev) < -s_cutoff) {
     for(int c = 0; c < nchans; c++) {
-      d_input[t * nchans + c] = MEAN;
+      d_input[t * nchans + c] = (unsigned short)MEAN;
     }
   }
   else {
@@ -399,7 +399,7 @@ zero_dm_outliers_kernel_one(unsigned short* d_input, int nchans, int nsamp) {
                              MEAN);
       }
       else {
-        d_input[t * nchans + c] = MEAN;
+        d_input[t * nchans + c] = (unsigned short)MEAN;
       }
     }
   }
@@ -456,7 +456,7 @@ zero_dm_outliers_kernel_two(unsigned short* d_input, int nchans, int nsamp) {
 
   if(count == 0 || iters > ITER || mean == 0.0f || stdev == 0.0f) {
     for(int t = 0; t < nsamp; t++) {
-      d_input[t * nchans + c] = MEAN;
+      d_input[t * nchans + c] = (unsigned short)MEAN;
     }
     g_mean[threadIdx.x] = mean = MEAN;
     g_stdev[threadIdx.x] = stdev = 0.0f;
@@ -474,7 +474,7 @@ zero_dm_outliers_kernel_two(unsigned short* d_input, int nchans, int nsamp) {
 
   sum_squares = 0.0f;
 
-  for(int i = 0; i < blockDim.x; i++) {
+  for(int i = 0; (unsigned int)i < blockDim.x; i++) {
     mean_of_mean += g_mean[i];
     sum_squares += (g_mean[i] * g_mean[i]);
   }
@@ -492,7 +492,7 @@ zero_dm_outliers_kernel_two(unsigned short* d_input, int nchans, int nsamp) {
 
   sum_squares = 0.0f;
 
-  for(int i = 0; i < blockDim.x; i++) {
+  for(int i = 0; (unsigned int)i < blockDim.x; i++) {
     mean_of_stdev += g_stdev[i];
     sum_squares += (g_stdev[i] * g_stdev[i]);
   }
@@ -507,13 +507,13 @@ zero_dm_outliers_kernel_two(unsigned short* d_input, int nchans, int nsamp) {
   if((g_mean[threadIdx.x] - mean_of_mean) > m_cutoff ||
      (g_mean[threadIdx.x] - mean_of_mean) < -m_cutoff) {
     for(int t = 0; t < nsamp; t++) {
-      d_input[t * nchans + c] = MEAN;
+      d_input[t * nchans + c] = (unsigned short)MEAN;
     }
   }
   else if((g_stdev[threadIdx.x] - mean_of_stdev) > s_cutoff ||
           (g_stdev[threadIdx.x] - mean_of_stdev) < -s_cutoff) {
     for(int t = 0; t < nsamp; t++) {
-      d_input[t * nchans + c] = MEAN;
+      d_input[t * nchans + c] = (unsigned short)MEAN;
     }
   }
   else {
@@ -525,7 +525,7 @@ zero_dm_outliers_kernel_two(unsigned short* d_input, int nchans, int nsamp) {
                              MEAN);
       }
       else {
-        d_input[t * nchans + c] = MEAN;
+        d_input[t * nchans + c] = (unsigned short)MEAN;
       }
     }
   }

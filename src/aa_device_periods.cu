@@ -1,7 +1,5 @@
 #include <cufft.h>
 #include <fstream>
-#include <iomanip>
-#include <iostream>
 #include <math.h>
 #include <omp.h>
 #include <stdio.h>
@@ -13,8 +11,6 @@
 #include "aa_params.hpp"
 
 #include "aa_corner_turn.hpp"
-#include "aa_device_MSD.hpp"
-#include "aa_device_MSD_Configuration.hpp"
 #include "aa_device_MSD_plane_profile.hpp"
 #include "aa_device_harmonic_summing.hpp"
 #include "aa_device_peak_find.hpp"
@@ -22,12 +18,9 @@
 #include "aa_device_spectrum_whitening.hpp"
 #include "aa_device_threshold.hpp"
 #include "aa_gpu_timer.hpp"
-#include "aa_host_utilities.hpp"
 #include "aa_periodicity_candidates.hpp"
 #include "aa_periodicity_strategy.hpp"
 #include "aa_timelog.hpp"
-#include "presto.hpp"
-#include "presto_funcs.hpp"
 
 namespace astroaccelerate {
 
@@ -79,11 +72,10 @@ public:
 
   /** \brief Processes the periodicity inBin data group. */
   void Process(float* MSD, aa_periodicity_range* Prange, float mod) {
-    float dm_step        = Prange->range.dm_step();
-    float dm_low         = Prange->range.dm_low();
-    float sampling_time  = Prange->range.sampling_time();
-    float nTimesamples   = Prange->range.nTimesamples();
-    int   nPoints_before = size();
+    float dm_step       = Prange->range.dm_step();
+    float dm_low        = Prange->range.dm_low();
+    float sampling_time = Prange->range.sampling_time();
+    float nTimesamples  = Prange->range.nTimesamples();
     int   harmonics;
 
     for(size_t c = 0; c < size(); c++) {
@@ -112,8 +104,7 @@ public:
 
     std::vector<float> new_list;
     for(int c = 0; c < (int)size(); c++) {
-      float oldSNR    = list[c * el + 2];
-      int   harmonics = (int)list[c * el + 3];
+      int harmonics = (int)list[c * el + 3];
       SNR = (list[c * el + 2] - MSD[2 * harmonics]) / (MSD[2 * harmonics + 1]);
 
       if(SNR > sigma_cutoff) {
@@ -467,13 +458,13 @@ void Export_data_in_range(float*      GPU_data,
  * \brief Performs a periodicity search on the GPU.
  * \todo Clarify the difference between Periodicity_search and GPU_periodicity.
  **/
-void Periodicity_search(GPU_Memory_for_Periodicity_Search* gmem,
-                        aa_periodicity_strategy            PSR_strategy,
-                        double*                            compute_time,
-                        size_t                             input_plane_size,
-                        aa_periodicity_range*              Prange,
-                        aa_periodicity_batch*              batch,
-                        std::vector<int>*                  h_boxcar_widths,
+void Periodicity_search(GPU_Memory_for_Periodicity_Search*     gmem,
+                        aa_periodicity_strategy                PSR_strategy,
+                        double*                                compute_time,
+                        size_t                                 input_plane_size,
+                        [[maybe_unused]] aa_periodicity_range* Prange,
+                        aa_periodicity_batch*                  batch,
+                        std::vector<int>*                      h_boxcar_widths,
                         int  harmonic_sum_algorithm,
                         bool enable_scalloping_loss_removal) {
   bool transposed_data = true;
@@ -871,7 +862,7 @@ void GPU_periodicity(aa_periodicity_strategy&   PSR_strategy,
   GPU_Memory_for_Periodicity_Search GPU_memory;
   GPU_memory.Allocate(PSR_strategy);
 
-  float h_MSD[PSR_strategy.nHarmonics() * 2];
+  std::vector<float> h_MSD(PSR_strategy.nHarmonics() * 2);
   //----------------------------<
 
   // Timing
@@ -930,7 +921,7 @@ void GPU_periodicity(aa_periodicity_strategy&   PSR_strategy,
                          enable_scalloping_loss_removal);
       //---------<
 
-      GPU_memory.Get_MSD(h_MSD);
+      GPU_memory.Get_MSD(h_MSD.data());
 
       //---------> Copy candidates to the host
       timer.Start();
@@ -963,7 +954,7 @@ void GPU_periodicity(aa_periodicity_strategy&   PSR_strategy,
       Power_Candidates.Add_Candidates(pointer_to_candidate_data,
                                       nPowerCandidates,
                                       range_id,
-                                      h_MSD,
+                                      h_MSD.data(),
                                       range_dm_low,
                                       range_dm_step,
                                       range_sampling_time,
@@ -980,7 +971,7 @@ void GPU_periodicity(aa_periodicity_strategy&   PSR_strategy,
       Interbin_Candidates.Add_Candidates(pointer_to_candidate_data,
                                          nInterbinCandidates,
                                          range_id,
-                                         h_MSD,
+                                         h_MSD.data(),
                                          range_dm_low,
                                          range_dm_step,
                                          range_sampling_time,

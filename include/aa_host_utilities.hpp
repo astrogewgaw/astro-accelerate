@@ -2,7 +2,6 @@
 #define ASTRO_ACCELERATE_AA_HOST_UTILITIES_HPP
 
 #include <cufft.h>
-#include <iostream>
 #include <stdio.h>
 
 namespace astroaccelerate {

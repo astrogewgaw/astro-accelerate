@@ -1,18 +1,17 @@
-#include "aa_params.hpp"
 #include <cuda.h>
 #include <cuda_runtime.h>
 #include <cufft.h>
 
 namespace astroaccelerate {
 /** \brief Stretch. */
-__global__ void stretch_kernel(int    acc,
-                               int    samps,
-                               float  tsamp,
-                               float* d_input,
-                               float* d_output,
-                               float  t_zero,
-                               float  multiplier,
-                               float  tsamp_inverse) {
+__global__ void stretch_kernel([[maybe_unused]] int   acc,
+                               int                    samps,
+                               [[maybe_unused]] float tsamp,
+                               float*                 d_input,
+                               float*                 d_output,
+                               float                  t_zero,
+                               float                  multiplier,
+                               float                  tsamp_inverse) {
 
   int t = blockIdx.x * blockDim.x + threadIdx.x;
 

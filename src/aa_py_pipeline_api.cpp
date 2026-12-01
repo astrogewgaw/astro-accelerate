@@ -1,7 +1,5 @@
 #include "aa_py_pipeline_api.hpp"
 #include "aa_log.hpp"
-#include "aa_permitted_pipelines.hpp"
-#include <iostream>
 
 namespace astroaccelerate {
 namespace python {

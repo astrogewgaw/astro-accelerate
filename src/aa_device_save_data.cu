@@ -1,5 +1,4 @@
 #include "aa_log.hpp"
-#include <iostream>
 #include <omp.h>
 #include <stdio.h>
 #include <string.h>

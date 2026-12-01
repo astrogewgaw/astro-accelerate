@@ -3,11 +3,8 @@
 
 #include <vector_types.h>
 
-#include <errno.h>
 #include <getopt.h>
-#include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include <sys/stat.h>
 
 namespace astroaccelerate {

@@ -1,8 +1,6 @@
 #ifndef ASTRO_ACCELERATE_AA_DEVICE_CONVOLUTION_HPP
 #define ASTRO_ACCELERATE_AA_DEVICE_CONVOLUTION_HPP
 
-#include "aa_device_convolution_kernel.hpp"
-
 namespace astroaccelerate {
 extern void CONV_init(void);
 

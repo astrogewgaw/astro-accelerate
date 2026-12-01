@@ -2,6 +2,8 @@
 // #define SPS_LONG_DEBUG
 
 #include "aa_device_SPS_long.hpp"
+#include "aa_device_SPS_long_kernel.hpp"
+#include "aa_params.hpp"
 
 namespace astroaccelerate {
 

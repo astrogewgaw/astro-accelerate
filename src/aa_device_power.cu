@@ -1,7 +1,6 @@
 #include "aa_device_power_kernel.hpp"
 #include "aa_params.hpp"
 #include <cufft.h>
-#include <stdio.h>
 
 // define for debug info
 // #define POWER_DEBUG

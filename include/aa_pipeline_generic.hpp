@@ -1,12 +1,9 @@
 #ifndef ASTRO_ACCELERATE_AA_PIPELINE_GENERIC_HPP
 #define ASTRO_ACCELERATE_AA_PIPELINE_GENERIC_HPP
 
-#include <iostream>
-
 #include "aa_config.hpp"
 #include "aa_pipeline.hpp"
 #include "aa_pipeline_api.hpp"
-#include "aa_sigproc_input.hpp"
 
 namespace astroaccelerate {
 

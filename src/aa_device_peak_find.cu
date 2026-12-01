@@ -2,22 +2,24 @@
 // #define PEAK_FIND_DEBUG
 
 #include "aa_device_peak_find.hpp"
+#include "aa_device_peak_find_kernel.hpp"
+#include "aa_params.hpp"
 #include <stdio.h>
 
 namespace astroaccelerate {
 
-void SPDT_peak_find_stencil_7x7(float*        d_output_SNR,
-                                ushort*       d_output_taps,
-                                unsigned int* d_peak_list_DM,
-                                unsigned int* d_peak_list_TS,
-                                float*        d_peak_list_SNR,
-                                unsigned int* d_peak_list_BW,
-                                int           nDMs,
-                                int           nTimesamples,
-                                float         threshold,
-                                int           max_peak_size,
-                                int*          gmem_peak_pos,
-                                int           shift,
+void SPDT_peak_find_stencil_7x7(float*               d_output_SNR,
+                                ushort*              d_output_taps,
+                                unsigned int*        d_peak_list_DM,
+                                unsigned int*        d_peak_list_TS,
+                                float*               d_peak_list_SNR,
+                                unsigned int*        d_peak_list_BW,
+                                int                  nDMs,
+                                [[maybe_unused]] int nTimesamples,
+                                float                threshold,
+                                int                  max_peak_size,
+                                int*                 gmem_peak_pos,
+                                int                  shift,
                                 std::vector<PulseDetection_plan>* PD_plan,
                                 int max_iteration) {
 
@@ -58,7 +60,7 @@ void SPDT_peak_find(float*                            d_output_SNR,
                     float*                            d_peak_list_SNR,
                     unsigned int*                     d_peak_list_BW,
                     int                               nDMs,
-                    int                               nTimesamples,
+                    [[maybe_unused]] int              nTimesamples,
                     float                             threshold,
                     int                               max_peak_size,
                     int*                              gmem_peak_pos,

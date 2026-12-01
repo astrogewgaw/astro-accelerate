@@ -2,8 +2,6 @@
  * *************************/
 
 #include "presto_funcs.hpp"
-#include "aa_jerk_plan.hpp"
-#include "aa_jerk_strategy.hpp"
 #include "fresnl.hpp"
 #include <cuda.h>
 #include <cuda_runtime.h>

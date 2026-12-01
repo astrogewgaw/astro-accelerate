@@ -2,7 +2,6 @@
 #define ASTRO_ACCELERATE_AA_DEVICE_LOAD_DATA_HPP
 
 #include <math.h>
-#include <stdio.h>
 
 namespace astroaccelerate {
 

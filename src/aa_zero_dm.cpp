@@ -1,4 +1,7 @@
 #include "aa_zero_dm.hpp"
+#include "aa_device_zero_dm_kernel.hpp"
+#include "aa_log.hpp"
+#include <vector>
 
 namespace astroaccelerate {
 

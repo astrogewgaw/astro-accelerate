@@ -1,5 +1,8 @@
 #include "aa_device_MSD.hpp"
 
+#include "aa_device_MSD_normal_kernel.hpp"
+#include "aa_device_MSD_outlier_rejection_kernel.hpp"
+#include "aa_device_MSD_shared_kernel_functions.hpp"
 #include "aa_log.hpp"
 #include <string>
 
@@ -345,12 +348,12 @@ int MSD_outlier_rejection_continuous(float* d_MSD,
 }
 
 // MSD_BLN_pw_continuous_OR
-int MSD_outlier_rejection_grid(float*             d_MSD,
-                               float*             d_input,
-                               float*             d_previous_partials,
-                               float*             d_temp,
-                               MSD_Configuration* MSD_conf,
-                               float              OR_sigma_multiplier) {
+int MSD_outlier_rejection_grid(float*                  d_MSD,
+                               float*                  d_input,
+                               [[maybe_unused]] float* d_previous_partials,
+                               float*                  d_temp,
+                               MSD_Configuration*      MSD_conf,
+                               float                   OR_sigma_multiplier) {
 #ifdef MSD_DEBUG
   float h_MSD[3];
   MSD_conf->print();

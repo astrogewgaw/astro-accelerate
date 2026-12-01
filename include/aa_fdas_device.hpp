@@ -1,10 +1,8 @@
 #ifndef ASTRO_ACCELERATE_AA_FDAS_DEVICE_HPP
 #define ASTRO_ACCELERATE_AA_FDAS_DEVICE_HPP
 
-#include "aa_params.hpp"
 #include <cuda_runtime.h>
 #include <cufft.h>
-#include <stdio.h>
 
 namespace astroaccelerate {
 

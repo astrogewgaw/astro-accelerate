@@ -4,9 +4,6 @@
 #include <cuda.h>
 #include <cuda_runtime.h>
 
-#include "aa_device_SPS_inplace_kernel.hpp"
-#include "aa_params.hpp"
-
 namespace astroaccelerate {
 
 /** \brief Kernel wrapper function for SPDT_GPU_1st_plane kernel function. */

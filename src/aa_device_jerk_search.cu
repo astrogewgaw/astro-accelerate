@@ -8,13 +8,10 @@
 #include <vector>
 
 #include "aa_gpu_timer.hpp"
-#include "aa_log.hpp"
 #include "aa_params.hpp"
-#include "aa_timelog.hpp"
 #include "presto_funcs.hpp"
 
 #include "aa_device_spectrum_whitening.hpp"
-#include "aa_jerk_plan.hpp"
 #include "aa_jerk_strategy.hpp"
 
 #include "aa_jerk_CandidateList.hpp"
@@ -22,7 +19,6 @@
 // MSD
 #include "aa_device_MSD.hpp"
 #include "aa_device_MSD_Configuration.hpp"
-#include "aa_device_MSD_plane_profile.hpp"
 
 // Convolution
 #include "aa_device_convolution.hpp"
@@ -38,17 +34,6 @@ namespace astroaccelerate {
 
 class GPU_Memory_for_JERK_Search
 {
-private:
-  size_t MSD_interpolated_size_in_bytes;
-  size_t MSD_DIT_size_in_bytes;
-
-  size_t allocated_DM_trial;
-  size_t allocated_DM_trial_ffted;
-  size_t allocated_MSD_size;
-  size_t allocated_ZW_planes;
-  size_t allocated_ZW_candidates;
-  size_t allocated_MSD_workarea;
-
 public:
   float*        d_DM_trial;
   float2*       d_DM_trial_ffted;
@@ -66,7 +51,6 @@ void jerk_create_acc_filters(float2*           jerk_filters,
       jerk_strategy->nFilters_z(); // number of filters must account also for
                                    // negative accelerations; -1 because z=0;
   int   nFilters_w_half     = jerk_strategy->nFilters_w_half();
-  int   nFilters_w          = jerk_strategy->nFilters_w();
   int   convolution_size    = jerk_strategy->conv_size();
   int   interbinned_samples = jerk_strategy->interbinned_samples();
   float z_step              = jerk_strategy->z_search_step();
@@ -78,8 +62,6 @@ void jerk_create_acc_filters(float2*           jerk_filters,
 #endif
 
   cufftComplex* tempfilter;
-  int           nFz = 0;
-  int           nFw = 0;
   for(int ws = -nFilters_w_half; ws <= nFilters_w_half; ws++) {
     for(int zs = -nFilters_z_half; zs <= nFilters_z_half; zs++) {
       double z = ((float)zs) * z_step;
@@ -108,11 +90,7 @@ void jerk_create_acc_filters(float2*           jerk_filters,
       presto_place_complex_kernel(
           tempfilter, filter_size, &jerk_filters[pos], convolution_size);
       free(tempfilter);
-
-      if(zs == 0)
-        nFw++;
     }
-    nFz++;
   }
 
 #ifdef EXPORT_FILTERS
@@ -463,12 +441,11 @@ int jerk_search_from_ddtr_plan(float***          dedispersed_data,
         printf("ERROR while setting DM-trial to zero!\n");
         printf("Error %s\n", cudaGetErrorString(cudaError));
       }
-      // If we padding make sure we copy the number of timesamples and if we
-      // cutting timesamples make sure we do not copy more than we should.
-      int64_t nSamples_to_copy =
-          jerk_strategy.nTimesamples() < jerk_strategy.nSamples_time_dom()
-              ? jerk_strategy.nTimesamples()
-              : jerk_strategy.nSamples_time_dom();
+      // TODO: the comment that used to be here asked for copying only
+      // min(nTimesamples(), nSamples_time_dom()) samples (the value was
+      // computed but never used). The copy below always copies
+      // nSamples_time_dom() samples, which reads beyond the host DM trial if
+      // the time domain is padded (nSamples_time_dom() > nTimesamples()).
       cudaError = cudaMemcpy(d_DM_trial,
                              dedispersed_data[active_range][active_DM],
                              jerk_strategy.nSamples_time_dom() * sizeof(float),

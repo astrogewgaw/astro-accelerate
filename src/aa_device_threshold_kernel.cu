@@ -1,9 +1,8 @@
 // Added by Karel Adamek
 
 #include "aa_device_cuda_deprecated_wrappers.cuh"
-#include "aa_device_peak_find_shared_kernel_functions.cuh"
 #include "aa_device_threshold_kernel.hpp"
-#include "aa_device_threshold_shared_kernel_functions.cuh"
+#include "aa_params.hpp"
 
 namespace astroaccelerate {
 
@@ -85,13 +84,13 @@ __global__ void GPU_Threshold_for_periodicity_normal_kernel(
       if(R > threshold) {
         mask   = aa_ballot(AA_ASSUME_MASK, 1);
         leader = __ffs(mask) - 1;
-        if(threadIdx.x == leader)
+        if(threadIdx.x == (unsigned int)leader)
           list_pos = atomicAdd(gmem_pos, __popc(mask));
         list_pos = aa_shfl(AA_ASSUME_MASK, list_pos, leader);
         list_pos = list_pos + __popc(mask & ((1 << threadIdx.x) - 1));
         if(list_pos < max_list_size) {
           d_output_list[4 * list_pos]     = pos_y + DM_shift;
-          d_output_list[4 * list_pos + 1] = pos_x / DIT_value;
+          d_output_list[4 * list_pos + 1] = (int)(pos_x / DIT_value);
           hrms                            = (int)d_input_harms[pos];
           if(enable_greedy_postprocessing) {
             int temp = (int)(hrms / 100);
@@ -136,13 +135,13 @@ __global__ void GPU_Threshold_for_periodicity_transposed_kernel(
       if(R > threshold) {
         mask   = aa_ballot(AA_ASSUME_MASK, 1);
         leader = __ffs(mask) - 1;
-        if(threadIdx.x == leader)
+        if(threadIdx.x == (unsigned int)leader)
           list_pos = atomicAdd(gmem_pos, __popc(mask));
         list_pos = aa_shfl(AA_ASSUME_MASK, list_pos, leader);
         list_pos = list_pos + __popc(mask & ((1 << threadIdx.x) - 1));
         if(list_pos < max_list_size) {
           d_output_list[4 * list_pos]     = pos_p + DM_shift;
-          d_output_list[4 * list_pos + 1] = pos_s / DIT_value;
+          d_output_list[4 * list_pos + 1] = (int)(pos_s / DIT_value);
           hrms                            = (int)d_input_harms[pos];
           d_output_list[4 * list_pos + 3] = hrms;
           d_output_list[4 * list_pos + 2] =

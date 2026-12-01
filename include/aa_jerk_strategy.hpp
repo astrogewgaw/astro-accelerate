@@ -7,7 +7,6 @@
 #include "aa_params.hpp"
 #include "aa_strategy.hpp"
 #include "presto_funcs.hpp"
-#include <iostream>
 #include <vector>
 
 // NOTES:

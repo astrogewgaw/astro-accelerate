@@ -1,7 +1,10 @@
 #include <cuda_runtime.h>
 
 #include "aa_bin_gpu.hpp"
+#include "aa_device_binning_kernel.hpp"
+#include "aa_device_corner_turn_kernel.hpp"
 #include "aa_gpu_timer.hpp"
+#include "aa_params.hpp"
 
 namespace astroaccelerate {
 

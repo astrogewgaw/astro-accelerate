@@ -1,4 +1,9 @@
 #include "aa_zero_dm_outliers.hpp"
+#include "aa_device_zero_dm_outliers_kernel.hpp"
+#include "aa_log.hpp"
+#include <stdio.h>
+#include <time.h>
+#include <vector>
 
 namespace astroaccelerate {
 

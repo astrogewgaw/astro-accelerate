@@ -7,6 +7,7 @@
 #include <string>
 
 #include "aa_device_MSD_shared_kernel_functions.hpp"
+#include <vector>
 // #define MSD_PLANE_DEBUG
 // #define MSD_PLANE_EXPORT
 
@@ -717,13 +718,13 @@ void MSD_Export_plane(const char*       filename,
   FILEOUT.close();
 }
 
-void MSD_Interpolate_values(float*            d_MSD_interpolated,
-                            float*            d_MSD_DIT,
-                            std::vector<int>* h_MSD_DIT_widths,
-                            int               nMSDs,
-                            std::vector<int>* h_boxcar_widths,
-                            int               max_width_performed,
-                            const char*       filename) {
+void MSD_Interpolate_values(float*                       d_MSD_interpolated,
+                            float*                       d_MSD_DIT,
+                            std::vector<int>*            h_MSD_DIT_widths,
+                            [[maybe_unused]] int         nMSDs,
+                            std::vector<int>*            h_boxcar_widths,
+                            int                          max_width_performed,
+                            [[maybe_unused]] const char* filename) {
 #ifdef GPU_PARTIAL_TIMER
   aa_gpu_timer timer;
   timer.Start();

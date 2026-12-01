@@ -1,5 +1,7 @@
 // Added by Karel Adamek
+#include "aa_device_SPS_inplace_kernel.hpp"
 #include "aa_device_SPS_long_kernel.hpp"
+#include "aa_params.hpp"
 
 namespace astroaccelerate {
 
@@ -111,7 +113,7 @@ __global__ void SPDT_GPU_1st_plane(float const* __restrict__ d_input,
   }
 
   spos = blockIdx.x * (PD_NTHREADS - (nBoxcars >> 1)) + threadIdx.x;
-  if(threadIdx.x < (PD_NTHREADS - (nBoxcars >> 1)) && spos < dtm)
+  if(threadIdx.x < (unsigned int)(PD_NTHREADS - (nBoxcars >> 1)) && spos < dtm)
     d_decimated[blockIdx.y * dtm + spos] = Bw[1];
 
   s_input[threadIdx.x].x = Bw[3];
@@ -262,7 +264,8 @@ __global__ void SPDT_GPU_1st_plane(float const* __restrict__ d_input,
   __syncthreads();
 
   spos = blockIdx.x * (2 * PD_NTHREADS - nBoxcars) + 2 * threadIdx.x;
-  if(threadIdx.x < (PD_NTHREADS - (nBoxcars >> 1)) && spos < nTimesamples) {
+  if(threadIdx.x < (unsigned int)(PD_NTHREADS - (nBoxcars >> 1)) &&
+     spos < nTimesamples) {
     gpos                   = (size_t)(blockIdx.y * nTimesamples) + (size_t)spos;
     d_output_SNR[gpos]     = s_SNRs[threadIdx.x].x;
     d_output_SNR[gpos + 1] = s_SNRs[threadIdx.x].y;
@@ -335,7 +338,7 @@ __global__ void SPDT_GPU_Nth_plane(float const* __restrict__ d_input,
   }
 
   spos = blockIdx.x * (PD_NTHREADS - (nBoxcars >> 1)) + threadIdx.x;
-  if(threadIdx.x < (PD_NTHREADS - (nBoxcars >> 1)) && spos < dtm)
+  if(threadIdx.x < (unsigned int)(PD_NTHREADS - (nBoxcars >> 1)) && spos < dtm)
     d_decimated[blockIdx.y * dtm + spos] = Bw[1];
 
   s_input[threadIdx.x].x = Bw[3];
@@ -495,7 +498,8 @@ __global__ void SPDT_GPU_Nth_plane(float const* __restrict__ d_input,
   __syncthreads();
 
   spos = blockIdx.x * (2 * PD_NTHREADS - nBoxcars) + 2 * threadIdx.x;
-  if(threadIdx.x < (PD_NTHREADS - (nBoxcars >> 1)) && spos < (nTimesamples)) {
+  if(threadIdx.x < (unsigned int)(PD_NTHREADS - (nBoxcars >> 1)) &&
+     spos < (nTimesamples)) {
     gpos                   = (size_t)(blockIdx.y * nTimesamples) + (size_t)spos;
     d_output_SNR[gpos]     = s_SNRs[threadIdx.x].x;
     d_output_SNR[gpos + 1] = s_SNRs[threadIdx.x].y;

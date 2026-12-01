@@ -7,11 +7,7 @@
 #include "aa_filterbank_metadata.hpp"
 #include "aa_host_fake_signal_generator.hpp"
 #include "aa_log.hpp"
-#include "aa_params.hpp"
 #include "aa_pipeline_api.hpp"
-#include "aa_taskflow_pipeline.hpp"
-
-#include "aa_sigproc_input.hpp"
 
 using namespace astroaccelerate;
 

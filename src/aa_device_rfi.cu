@@ -1,5 +1,4 @@
 #include "aa_device_rfi_kernel.hpp"
-#include "aa_params.hpp"
 #include <stdio.h>
 #include <time.h>
 

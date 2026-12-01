@@ -1,6 +1,8 @@
 // Added by Karel Adamek
 
 #include "aa_device_SPS_inplace.hpp"
+#include "aa_device_SPS_inplace_kernel.hpp"
+#include "aa_params.hpp"
 
 namespace astroaccelerate {
 

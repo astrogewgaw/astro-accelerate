@@ -1,7 +1,6 @@
 #ifndef ASTRO_ACCELERATE_AA_DDTR_STRATEGY_HPP
 #define ASTRO_ACCELERATE_AA_DDTR_STRATEGY_HPP
 
-#include <iostream>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>

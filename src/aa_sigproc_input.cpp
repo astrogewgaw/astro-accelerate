@@ -1,6 +1,7 @@
 #include "aa_sigproc_input.hpp"
 
 #include "aa_log.hpp"
+#include <string.h>
 
 namespace astroaccelerate {
 
@@ -118,8 +119,7 @@ bool aa_sigproc_input::get_file_data(aa_filterbank_metadata& metadata) {
 
   char* string = (char*)malloc(80 * sizeof(char));
 
-  int nchar  = 0;
-  int nbytes = sizeof(int);
+  int nchar = 0;
 
   while(1) {
     strcpy(string, "ERROR");
@@ -140,7 +140,6 @@ bool aa_sigproc_input::get_file_data(aa_filterbank_metadata& metadata) {
       string[nchar] = '\0';
       // For debugging only
       // printf("From .fil header:\t%d\t%s\n", nchar, string);
-      nbytes += nchar;
 
       if(strcmp(string, "HEADER_END") == 0) {
         break;

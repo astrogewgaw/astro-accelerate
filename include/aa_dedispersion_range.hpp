@@ -1,7 +1,6 @@
 #ifndef ASTRO_ACCELERATE_AA_DEDISPERSION_RANGE_HPP
 #define ASTRO_ACCELERATE_AA_DEDISPERSION_RANGE_HPP
 
-#include <iostream>
 #include <stdio.h>
 #include <string>
 

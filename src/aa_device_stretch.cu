@@ -1,6 +1,4 @@
 #include "aa_device_stretch_kernel.hpp"
-#include "aa_params.hpp"
-#include <stdio.h>
 
 namespace astroaccelerate {
 /** \brief Doppler stretch. Simple corner turn on the GPU. */

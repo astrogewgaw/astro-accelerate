@@ -28,10 +28,8 @@
 
 #include "aa_config.hpp"
 #include "aa_device_info.hpp"
-#include "aa_params.hpp"
 #include "aa_pipeline.hpp"
 #include "aa_pipeline_api.hpp"
-#include "aa_pipeline_wrapper_functions.hpp"
 #include "aa_settings.hpp"
 #include "aa_sigproc_input.hpp"
 

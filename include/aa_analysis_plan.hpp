@@ -1,8 +1,6 @@
 #ifndef ASTRO_ACCELERATE_AA_ANALYSIS_PLAN_HPP
 #define ASTRO_ACCELERATE_AA_ANALYSIS_PLAN_HPP
 
-#include <stdio.h>
-
 #include "aa_ddtr_strategy.hpp"
 
 namespace astroaccelerate {

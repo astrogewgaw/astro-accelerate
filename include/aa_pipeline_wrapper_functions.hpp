@@ -9,10 +9,9 @@
 #ifndef ASTRO_ACCELERATE_AA_PIPELINE_WRAPPER_FUNCTIONS_HPP
 #define ASTRO_ACCELERATE_AA_PIPELINE_WRAPPER_FUNCTIONS_HPP
 
+#include "aa_ddtr_plan.hpp"
 #include "aa_filterbank_metadata.hpp"
 #include "aa_pipeline.hpp"
-#include "aa_pipeline_generic.hpp"
-#include <stdio.h>
 #include <vector>
 
 namespace astroaccelerate {

@@ -1,8 +1,6 @@
 #include <iostream>
-#include <sstream>
 
 #include "aa_device_SPS_long_kernel.hpp"
-#include "aa_device_info.hpp"
 #include "aa_params.hpp"
 #include <math.h>
 

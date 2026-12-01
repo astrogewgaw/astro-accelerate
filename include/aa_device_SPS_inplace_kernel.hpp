@@ -10,7 +10,8 @@ namespace astroaccelerate {
 // This device constant is needed by the SPS (and SPS long) component and the
 // SNR component It is also needed by device_load_data.cu and by
 // device_single_pulse_search_kernel.cu
-__device__ __constant__ float c_sqrt_taps[PD_MAXTAPS + 1];
+[[maybe_unused]] static __device__ __constant__ float
+    c_sqrt_taps[PD_MAXTAPS + 1];
 
 void call_kernel_PD_ZC_GPU_KERNEL(const dim3&  grid_size,
                                   const dim3&  block_size,

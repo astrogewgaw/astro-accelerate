@@ -4,13 +4,7 @@
 #include <cuda.h>
 #include <cuda_runtime.h>
 #include <math.h>
-#include <stdio.h>
-#include <time.h>
-#include <vector>
 #include <vector_types.h>
-
-#include "aa_device_zero_dm_outliers_kernel.hpp"
-#include "aa_log.hpp"
 
 namespace astroaccelerate {
 

@@ -1,4 +1,6 @@
 #include "aa_device_SNR_limited_inplace_kernel.hpp"
+#include "aa_device_SPS_inplace_kernel.hpp"
+#include "aa_params.hpp"
 
 namespace astroaccelerate {
 
@@ -21,7 +23,7 @@ __global__ void PD_ZC_GPU(float* d_input,
   x_w = blockIdx.x * (maxTaps - 1) + threadIdx.x;
 
   for(int f = 0; f < nLoops; f++) {
-    if(x_r < nTimesamples && threadIdx.x < (maxTaps - 1)) {
+    if(x_r < nTimesamples && threadIdx.x < (unsigned int)(maxTaps - 1)) {
       d_output[x_w + y_w + f * WARP] = d_input[x_r + y_r + f * WARP];
     }
   }
@@ -105,23 +107,24 @@ __global__ void PD_GPUv1_const(float*         d_input,
 }
 
 /** \brief Kernel wrapper function to PD_ZC_GPU kernel function. */
-void call_kernel_PD_ZC_GPU(float* const d_input,
-                           float* const d_output,
-                           const int&   maxTaps,
-                           const int&   nTimesamples,
-                           const int&   nLoops) {
+void call_kernel_PD_ZC_GPU([[maybe_unused]] float* const d_input,
+                           [[maybe_unused]] float* const d_output,
+                           [[maybe_unused]] const int&   maxTaps,
+                           [[maybe_unused]] const int&   nTimesamples,
+                           [[maybe_unused]] const int&   nLoops) {
   // This kernel looks like it is not called elsewhere in astro-accelerate,
   // hence no implementation is provided.
 }
 
 /** Kernel wrapper function to PD_GPUv1_const kernel function. */
-void call_kernel_PD_GPUv1_const(float* const         d_input,
-                                float* const         d_temp,
-                                unsigned char* const d_output_taps,
-                                const int&           maxTaps,
-                                const int&           nTimesamples,
-                                const float&         signal_mean,
-                                const float&         signal_sd) {
+void call_kernel_PD_GPUv1_const(
+    [[maybe_unused]] float* const         d_input,
+    [[maybe_unused]] float* const         d_temp,
+    [[maybe_unused]] unsigned char* const d_output_taps,
+    [[maybe_unused]] const int&           maxTaps,
+    [[maybe_unused]] const int&           nTimesamples,
+    [[maybe_unused]] const float&         signal_mean,
+    [[maybe_unused]] const float&         signal_sd) {
   // This kernel looks like it is not called elsewhere in astro-accelerate,
   // hence no implementation is provided.
 }

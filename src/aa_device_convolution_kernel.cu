@@ -520,21 +520,21 @@ prepare_signal_4elem(float2* s_signal,
   s_signal[threadIdx.x + const_params::fft_length_three_quarters].x = 0;
   s_signal[threadIdx.x + const_params::fft_length_three_quarters].y = 0;
 
-  if(pos >= 0 && pos < signal_length)
+  if(pos >= 0 && (size_t)pos < signal_length)
     s_signal[threadIdx.x] = d_input_signal[pos];
 
   if((pos + const_params::fft_length_quarter) >= 0 &&
-     (pos + const_params::fft_length_quarter) < signal_length)
+     (size_t)(pos + const_params::fft_length_quarter) < signal_length)
     s_signal[threadIdx.x + const_params::fft_length_quarter] =
         d_input_signal[pos + const_params::fft_length_quarter];
 
   if((pos + const_params::fft_length_half) >= 0 &&
-     (pos + const_params::fft_length_half) < signal_length)
+     (size_t)(pos + const_params::fft_length_half) < signal_length)
     s_signal[threadIdx.x + const_params::fft_length_half] =
         d_input_signal[pos + const_params::fft_length_half];
 
   if((pos + const_params::fft_length_three_quarters) >= 0 &&
-     (pos + const_params::fft_length_three_quarters) < signal_length)
+     (size_t)(pos + const_params::fft_length_three_quarters) < signal_length)
     s_signal[threadIdx.x + const_params::fft_length_three_quarters] =
         d_input_signal[pos + const_params::fft_length_three_quarters];
 }

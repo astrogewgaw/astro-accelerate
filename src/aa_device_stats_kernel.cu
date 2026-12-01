@@ -6,10 +6,10 @@
 namespace astroaccelerate {
 
 /** \brief Sets stats. */
-__global__ void stats_kernel(int    half_samps,
-                             float* d_sum,
-                             float* d_sum_square,
-                             float* d_signal_power) {
+__global__ void stats_kernel([[maybe_unused]] int half_samps,
+                             float*               d_sum,
+                             float*               d_sum_square,
+                             float*               d_signal_power) {
 
   int t = blockIdx.x * blockDim.x * STATSLOOP + threadIdx.x;
 
@@ -17,7 +17,8 @@ __global__ void stats_kernel(int    half_samps,
   float sum        = 0.0;
   float sum_square = 0.0;
 
-  for(int i = t; i < t + STATSLOOP * blockDim.x; i += blockDim.x) {
+  for(int i = t; (unsigned int)i < t + STATSLOOP * blockDim.x;
+      i += blockDim.x) {
     local = d_signal_power[i];
     sum += local;
     sum_square += local * local;

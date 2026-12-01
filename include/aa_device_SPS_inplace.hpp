@@ -1,9 +1,6 @@
 #ifndef ASTRO_ACCELERATE_AA_DEVICE_SPS_INPLACE_HPP
 #define ASTRO_ACCELERATE_AA_DEVICE_SPS_INPLACE_HPP
 
-#include "aa_device_SPS_inplace_kernel.hpp"
-#include "aa_params.hpp"
-
 namespace astroaccelerate {
 
 extern void PD_SEARCH_INPLACE_init(void);

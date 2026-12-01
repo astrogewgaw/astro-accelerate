@@ -3,7 +3,6 @@
 
 #include "aa_device_harmonic_summing_kernel.hpp"
 #include "aa_params.hpp"
-#include <stdio.h>
 
 namespace astroaccelerate {
 

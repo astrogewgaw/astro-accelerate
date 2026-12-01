@@ -210,8 +210,6 @@ public:
                                             z_search_step,
                                             sampling_time,
                                             inBin));
-    int pos = ((int)clp.size()) - 1;
-    // clp[pos]->Print();
   }
 
   JERK_CandidateSubList* getSubList(size_t index) {

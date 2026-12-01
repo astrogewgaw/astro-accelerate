@@ -1,8 +1,6 @@
 #ifndef ASTRO_ACCELERATE_AA_PY_FILTERBANK_METADATA_HPP
 #define ASTRO_ACCELERATE_AA_PY_FILTERBANK_METADATA_HPP
 
-#include "aa_filterbank_metadata.hpp"
-
 namespace astroaccelerate {
 namespace python {
 extern "C" {

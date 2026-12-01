@@ -3,10 +3,6 @@
 
 #include <cufft.h>
 
-#include "aa_median.hpp"
-#include "fresnl.hpp"
-
-#include "aa_jerk_plan.hpp"
 // #include "aa_jerk_strategy.hpp"
 
 namespace astroaccelerate {

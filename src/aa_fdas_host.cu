@@ -1,7 +1,10 @@
-#include <iostream>
 
+#include "aa_fdas_device.hpp"
 #include "aa_fdas_host.hpp"
 #include "aa_log.hpp"
+#include "aa_params.hpp"
+#include "presto.hpp"
+#include "presto_funcs.hpp"
 
 namespace astroaccelerate {
 
@@ -38,7 +41,7 @@ void fdas_print_params_h() {
 }
 
 /** \brief Check CUDA devices. */
-void fdas_cuda_check_devices(int devid) {
+void fdas_cuda_check_devices([[maybe_unused]] int devid) {
   int         devcount;
   cudaError_t e = cudaGetDeviceCount(&devcount);
 
@@ -815,7 +818,7 @@ void fdas_write_list(fdas_gpuarrays* gpuarrays,
 
     // prepare file
     const char* dirname = "output_data";
-    struct stat st      = {0};
+    struct stat st      = {};
 
     if(stat(dirname, &st) == -1) {
       printf("\nDirectory %s does not exist, creating...\n", dirname);
@@ -927,7 +930,7 @@ void fdas_write_ffdot(fdas_gpuarrays* gpuarrays,
 
   // prepare file
   const char* dirname = "output_data";
-  struct stat st      = {0};
+  struct stat st      = {};
 
   if(stat(dirname, &st) == -1) {
     printf("\nDirectory %s does not exist, creating...\n", dirname);
@@ -990,12 +993,12 @@ void fdas_write_ffdot(fdas_gpuarrays* gpuarrays,
 }
 
 /** \brief Write test ffdot to disk. */
-void fdas_write_test_ffdot(fdas_gpuarrays* gpuarrays,
-                           cmd_args*       cmdargs,
-                           fdas_params*    params,
-                           float           dm_low,
-                           int             dm_count,
-                           float           dm_step) {
+void fdas_write_test_ffdot(fdas_gpuarrays*        gpuarrays,
+                           cmd_args*              cmdargs,
+                           fdas_params*           params,
+                           [[maybe_unused]] float dm_low,
+                           [[maybe_unused]] int   dm_count,
+                           [[maybe_unused]] float dm_step) {
   int ibin = 1;
   if(cmdargs->inbin)
     ibin = 2;
@@ -1054,7 +1057,7 @@ void fdas_write_test_ffdot(fdas_gpuarrays* gpuarrays,
 
   // prepare file
   const char* dirname = "output_data";
-  struct stat st      = {0};
+  struct stat st      = {};
 
   if(stat(dirname, &st) == -1) {
     printf("\nDirectory %s does not exist, creating...\n", dirname);

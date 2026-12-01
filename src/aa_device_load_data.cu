@@ -1,8 +1,5 @@
-#include "aa_device_SPS_inplace_kernel.hpp"
 #include "aa_device_dedispersion_kernel.hpp"
 #include "aa_device_load_data.hpp"
-
-#include "aa_params.hpp"
 
 namespace astroaccelerate {
 
@@ -12,7 +9,7 @@ namespace astroaccelerate {
  * compile but there will be a runtime CUDA error when copying to device memory.
  */
 void load_data(int                         i,
-               int*                        inBin,
+               [[maybe_unused]] int*       inBin,
                unsigned short*             device_pointer,
                unsigned short const* const host_pointer,
                int                         t_processed,

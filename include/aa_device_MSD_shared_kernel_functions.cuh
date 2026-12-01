@@ -45,7 +45,7 @@ Reduce_SM(float* M, float* S, float* j, float* s_input) {
   (*j) = s_input[2 * blockDim.x + threadIdx.x];
 
   for(int i = (blockDim.x >> 1); i > HALF_WARP; i = i >> 1) {
-    if(threadIdx.x < i) {
+    if(threadIdx.x < (unsigned int)i) {
       jv = s_input[2 * blockDim.x + i + threadIdx.x];
       if(((int)jv) != 0) {
         if((*j) == 0) {
@@ -82,7 +82,7 @@ __device__ __inline__ void Reduce_SM_max(
   (*min) = s_par_MSD[4 * blockDim.x + threadIdx.x];
 
   for(int i = (blockDim.x >> 1); i > HALF_WARP; i = i >> 1) {
-    if(threadIdx.x < i) {
+    if(threadIdx.x < (unsigned int)i) {
       jv = s_par_MSD[2 * blockDim.x + i + threadIdx.x];
       if(jv != 0) {
         if((*j) == 0) {
@@ -121,7 +121,7 @@ Reduce_SM_regular(float* M, float* S, float* j, float* s_input) {
   (*j) = s_input[2 * blockDim.x + threadIdx.x];
 
   for(int i = (blockDim.x >> 1); i > HALF_WARP; i = i >> 1) {
-    if(threadIdx.x < i) {
+    if(threadIdx.x < (unsigned int)i) {
       Merge(M,
             S,
             j,
@@ -204,7 +204,7 @@ __device__ __inline__ void Sum_partials_regular(
   //----------------------------------------------
   //---- Summing partials
   pos = threadIdx.x;
-  if(size > blockDim.x) {
+  if((unsigned int)size > blockDim.x) {
     (*M) = d_input[MSD_PARTIAL_SIZE * pos];
     (*S) = d_input[MSD_PARTIAL_SIZE * pos + 1];
     (*j) = d_input[MSD_PARTIAL_SIZE * pos + 2];
@@ -258,7 +258,7 @@ __device__ __inline__ void Sum_partials_nonregular(
   //----------------------------------------------
   //---- Summing partials
   pos = threadIdx.x;
-  if(size > blockDim.x) {
+  if((unsigned int)size > blockDim.x) {
     (*M) = 0;
     (*S) = 0;
     (*j) = 0;

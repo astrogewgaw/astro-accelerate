@@ -1,4 +1,6 @@
 #include "aa_device_SNR_limited.hpp"
+#include "aa_device_SNR_limited_kernel.hpp"
+#include "aa_params.hpp"
 
 namespace astroaccelerate {
 

@@ -289,7 +289,7 @@ private:
            "bytes;\n",
            MSD_profile_size_in_bytes);
     printf("  Size of MSD temporary workarea: %0.3f MB;\n",
-           workarea_size_in_bytes / 1024 / 1024.0);
+           workarea_size_in_bytes / 1024.0 / 1024.0);
     printf("------------------------------------------------------------\n");
 
     // Inform aa_device_memory_manager of the memory that will be required

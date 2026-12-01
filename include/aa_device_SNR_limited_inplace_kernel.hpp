@@ -1,8 +1,6 @@
 #ifndef ASTRO_ACCELERATE_AA_DEVICE_SNR_LIMITED_INPLACE_KERNEL_HPP
 #define ASTRO_ACCELERATE_AA_DEVICE_SNR_LIMITED_INPLACE_KERNEL_HPP
 
-#include "aa_device_SPS_inplace_kernel.hpp"
-#include "aa_params.hpp"
 #include <cuda.h>
 #include <cuda_runtime.h>
 

@@ -3,7 +3,6 @@
 
 #include "aa_py_filterbank_metadata.hpp"
 #include "aa_sigproc_input.hpp"
-#include <string>
 
 namespace astroaccelerate {
 namespace python {

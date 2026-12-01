@@ -1,7 +1,6 @@
 #ifndef ASTRO_ACCELERATE_AA_DEVICE_SNR_LIMITED_KERNEL_HPP
 #define ASTRO_ACCELERATE_AA_DEVICE_SNR_LIMITED_KERNEL_HPP
 
-#include "aa_params.hpp"
 #include <cuda.h>
 #include <cuda_runtime.h>
 

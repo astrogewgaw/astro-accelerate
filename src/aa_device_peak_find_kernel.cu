@@ -3,7 +3,7 @@
 #include "aa_device_peak_find_kernel.hpp"
 #include "aa_device_peak_find_shared_kernel_functions.cuh"
 #include "aa_device_threshold_shared_kernel_functions.cuh"
-#include <stdio.h>
+#include "aa_params.hpp"
 
 namespace astroaccelerate {
 
@@ -293,7 +293,7 @@ __global__ void dilate_peak_find_for_fdas(const float*  d_input,
     SNR = (my_value - d_MSD[0]) / d_MSD[1]; // calculation of SNR
     if(SNR > threshold) {
       list_pos = atomicAdd(gmem_pos, 1);
-      if(list_pos < max_peak_size) {
+      if((unsigned int)list_pos < max_peak_size) {
         d_peak_list[4 * list_pos]     = idxY;     // frequency
         d_peak_list[4 * list_pos + 1] = idxX;     // acceleration
         d_peak_list[4 * list_pos + 2] = my_value; // power
@@ -405,7 +405,7 @@ __global__ void dilate_peak_find_for_periods_old(const float* d_input,
     if(list_pos < max_peak_size) {
       d_peak_list[4 * list_pos] = idxX + DM_shift; // DM coordinate (y)
       d_peak_list[4 * list_pos + 1] =
-          idxY / DIT_value; // frequency coordinate (x)
+          (int)(idxY / DIT_value); // frequency coordinate (x)
       float hrms                    = d_input_taps[idxY * width + idxX];
       d_peak_list[4 * list_pos + 3] = hrms; // width of the boxcar
       d_peak_list[4 * list_pos + 2] =
@@ -449,7 +449,7 @@ peak_find_for_periodicity_normal_kernel(const float* d_input,
     if(list_pos < max_peak_size) {
       d_peak_list[4 * list_pos] = idxY + DM_shift; // DM coordinate (y)
       d_peak_list[4 * list_pos + 1] =
-          idxX / DIT_value; // frequency coordinate (x)
+          (int)(idxX / DIT_value); // frequency coordinate (x)
       int hrms = (int)d_input_taps[idxY * nTimesamples + idxX];
       if(enable_greedy_postprocessing) {
         int temp = (int)(hrms / 100);
@@ -493,7 +493,7 @@ peak_find_for_periodicity_transposed_kernel(const float* d_input,
     if(list_pos < max_peak_size) {
       d_peak_list[4 * list_pos] = idxX + DM_shift; // DM coordinate (y)
       d_peak_list[4 * list_pos + 1] =
-          idxY / DIT_value; // frequency coordinate (x)
+          (int)(idxY / DIT_value); // frequency coordinate (x)
       int hrms                      = (int)d_input_taps[idxY * width + idxX];
       d_peak_list[4 * list_pos + 3] = hrms; // width of the boxcar
       d_peak_list[4 * list_pos + 2] = my_value * __ldg(&d_MSD[2 * hrms + 1]) +
@@ -540,7 +540,7 @@ __global__ void gpu_Filter_peaks_kernel(unsigned int* d_new_peak_list_DM,
     // s_data[threadIdx.x + 64 + 2*PPF_DPB] = 0; // SNR
 
     pos = PPF_DPB * f + threadIdx.x;
-    if(pos < nElements) {
+    if((unsigned int)pos < nElements) {
       //			f4temp = __ldg(&d_peak_list[pos]);
       s_data_dm[threadIdx.x]  = d_peak_list_DM[pos];  // f4temp.x; // DM
       s_data_ts[threadIdx.x]  = d_peak_list_TS[pos];  // f4temp.y; // Time
@@ -553,7 +553,7 @@ __global__ void gpu_Filter_peaks_kernel(unsigned int* d_new_peak_list_DM,
     }
 
     pos = PPF_DPB * f + threadIdx.x + PPF_NTHREADS;
-    if(pos < nElements) {
+    if((unsigned int)pos < nElements) {
       s_data_dm[threadIdx.x + PPF_NTHREADS] =
           d_peak_list_DM[pos]; // f4temp.x; // DM
       s_data_ts[threadIdx.x + PPF_NTHREADS] =
@@ -571,7 +571,7 @@ __global__ void gpu_Filter_peaks_kernel(unsigned int* d_new_peak_list_DM,
 
     elements_pos = blockIdx.x * PPF_PEAKS_PER_BLOCK;
     for(int p = 0; p < PPF_PEAKS_PER_BLOCK; p++) {
-      if((s_flag[p]) && ((elements_pos + p) < nElements)) {
+      if((s_flag[p]) && ((unsigned int)(elements_pos + p) < nElements)) {
         d   = d_peak_list_DM[elements_pos + p];  // DM
         s   = d_peak_list_TS[elements_pos + p];  // Time
         snr = d_peak_list_SNR[elements_pos + p]; // SNR

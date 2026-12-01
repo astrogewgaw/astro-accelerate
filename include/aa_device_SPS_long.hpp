@@ -6,8 +6,6 @@
 #include <vector>
 
 #include "aa_device_BC_plan.hpp"
-#include "aa_device_SPS_long_kernel.hpp"
-#include "aa_params.hpp"
 
 namespace astroaccelerate {
 

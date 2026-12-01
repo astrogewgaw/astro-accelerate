@@ -6,7 +6,6 @@
 #include <cuda.h>
 #include <cufft.h>
 #include <curand.h>
-#include <stdio.h>
 
 namespace astroaccelerate {
 
@@ -80,7 +79,7 @@ __global__ void bootstrap3(int           bins,
                            float*        g_idata,
                            double*       g_odata,
                            unsigned int* g_irand) {
-  float myResample;
+  float myResample = 0.0f;
 
   int constant = (4294967295 / (bins));
   int id       = threadIdx.x + blockDim.x * blockIdx.x;

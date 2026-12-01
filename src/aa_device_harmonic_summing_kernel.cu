@@ -1,5 +1,4 @@
 #include "aa_device_harmonic_summing_kernel.hpp"
-#include "aa_params.hpp"
 #include <cuda.h>
 #include <cuda_runtime.h>
 
@@ -19,14 +18,14 @@ simple_harmonic_sum_GPU_kernel(float const* __restrict__ d_input,
 
   // reading 0th harmonic, i.e. fundamental frequency
   pos = blockIdx.x * nSpectra + blockIdx.y * blockDim.x + threadIdx.x;
-  if((blockIdx.y * blockDim.x + threadIdx.x) < nSpectra) {
+  if((blockIdx.y * blockDim.x + threadIdx.x) < (unsigned int)nSpectra) {
     HS_value         = __ldg(&d_input[pos]);
     SNR              = (HS_value - __ldg(&d_MSD[0])) / (__ldg(&d_MSD[1]));
     max_SNR_harmonic = 0;
 
     if(blockIdx.x > 0) {
       for(int f = 1; f < nHarmonics; f++) {
-        if((blockIdx.x + f * blockIdx.x) < nTimesamples) {
+        if((blockIdx.x + f * blockIdx.x) < (unsigned int)nTimesamples) {
           pos      = (blockIdx.x + f * blockIdx.x) * nSpectra +
                      blockIdx.y * blockDim.x + threadIdx.x;
           HS_value = HS_value + __ldg(&d_input[pos]);
@@ -74,16 +73,16 @@ greedy_harmonic_sum_GPU_kernel(float*  d_maxSNR,
                                ushort* d_maxHarmonics,
                                float const* __restrict__ d_input,
                                float const* __restrict__ d_MSD,
-                               int nTimesamples,
-                               int nDMs,
-                               int nHarmonics) {
+                               int                  nTimesamples,
+                               [[maybe_unused]] int nDMs,
+                               int                  nHarmonics) {
   __shared__ float s_MSD[64];
   float            SNR;
   float            partial_sum, maxSNR;
   ushort           maxHarmonics;
   ushort           maxdata_shift;
 
-  if(threadIdx.x < nHarmonics) {
+  if(threadIdx.x < (unsigned int)nHarmonics) {
     s_MSD[2 * threadIdx.x]     = d_MSD[2 * threadIdx.x];
     s_MSD[2 * threadIdx.x + 1] = d_MSD[2 * threadIdx.x + 1];
   }
@@ -166,15 +165,15 @@ presto_plus_harmonic_sum_GPU_kernel(float*  d_maxSNR,
                                     ushort* d_maxHarmonics,
                                     float const* __restrict__ d_input,
                                     float const* __restrict__ d_MSD,
-                                    int nTimesamples,
-                                    int nDMs,
-                                    int nHarmonics) {
+                                    int                  nTimesamples,
+                                    [[maybe_unused]] int nDMs,
+                                    int                  nHarmonics) {
   __shared__ float s_MSD[64];
   float            SNR;
   float            partial_sum, maxSNR, frequency_bin, fundamental;
   int              maxHarmonics, pos;
 
-  if(threadIdx.x < nHarmonics) {
+  if(threadIdx.x < (unsigned int)nHarmonics) {
     s_MSD[2 * threadIdx.x]     = d_MSD[2 * threadIdx.x];
     s_MSD[2 * threadIdx.x + 1] = d_MSD[2 * threadIdx.x + 1];
   }
@@ -231,16 +230,16 @@ presto_harmonic_sum_GPU_kernel(float*  d_maxSNR,
                                ushort* d_maxHarmonics,
                                float const* __restrict__ d_input,
                                float const* __restrict__ d_MSD,
-                               int nTimesamples,
-                               int nDMs,
-                               int nHarmonicsFactor) {
+                               int                  nTimesamples,
+                               [[maybe_unused]] int nDMs,
+                               int                  nHarmonicsFactor) {
   __shared__ float s_MSD[64];
   float            SNR;
   float            partial_sum, maxSNR, frequency_bin, fundamental;
   int              maxHarmonics, pos;
 
   int nHarmonics = (1 << (nHarmonicsFactor - 1));
-  if(threadIdx.x < nHarmonics) {
+  if(threadIdx.x < (unsigned int)nHarmonics) {
     s_MSD[2 * threadIdx.x]     = d_MSD[2 * threadIdx.x];
     s_MSD[2 * threadIdx.x + 1] = d_MSD[2 * threadIdx.x + 1];
   }

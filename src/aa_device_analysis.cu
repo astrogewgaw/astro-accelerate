@@ -20,6 +20,7 @@
 #include "aa_gpu_timer.hpp"
 
 #include "aa_device_analysis.hpp"
+#include "aa_device_peak_find_kernel.hpp"
 
 // \todo Make BC_plan for arbitrary long pulses, by reusing last element in the
 // plane.
@@ -51,7 +52,7 @@ void Create_list_of_boxcar_widths(std::vector<int>* boxcar_widths,
 // Extend this to arbitrary size plans
 void Create_PD_plan(std::vector<PulseDetection_plan>* PD_plan,
                     std::vector<int>*                 BC_widths,
-                    int                               nDMs,
+                    [[maybe_unused]] int              nDMs,
                     int                               nTimesamples) {
   int                 Elements_per_block, itemp, nRest;
   PulseDetection_plan PDmp;
@@ -139,36 +140,36 @@ int Get_max_iteration(int               max_boxcar_width,
  * aa_analysis_plan and aa_analysis_strategy.
  * \details Argument int i is the current dm_range.
  */
-bool analysis_GPU(unsigned int*     h_peak_list_DM,
-                  unsigned int*     h_peak_list_TS,
-                  float*            h_peak_list_SNR,
-                  unsigned int*     h_peak_list_BW,
-                  size_t*           peak_pos,
-                  size_t            max_peak_size,
-                  int               i,
-                  float             tstart,
-                  int               t_processed,
-                  int               inBin,
-                  int*              maxshift,
-                  int               max_ndms,
-                  int const* const  ndms,
-                  float             cutoff,
-                  float             OR_sigma_multiplier,
-                  float             max_boxcar_width_in_sec,
-                  float*            output_buffer,
-                  float*            dm_low,
-                  float*            dm_high,
-                  float*            dm_step,
-                  float             tsamp,
-                  int               candidate_algorithm,
-                  float*            d_MSD_workarea,
-                  unsigned short*   d_output_taps,
-                  float*            d_MSD_interpolated,
-                  unsigned long int maxTimeSamples,
-                  int               enable_msd_baselinenoise,
-                  const bool        dump_to_disk,
-                  const bool        dump_to_user,
-                  analysis_output&  output) {
+bool analysis_GPU(unsigned int*        h_peak_list_DM,
+                  unsigned int*        h_peak_list_TS,
+                  float*               h_peak_list_SNR,
+                  unsigned int*        h_peak_list_BW,
+                  size_t*              peak_pos,
+                  size_t               max_peak_size,
+                  int                  i,
+                  float                tstart,
+                  int                  t_processed,
+                  int                  inBin,
+                  int*                 maxshift,
+                  [[maybe_unused]] int max_ndms,
+                  int const* const     ndms,
+                  float                cutoff,
+                  float                OR_sigma_multiplier,
+                  float                max_boxcar_width_in_sec,
+                  float*               output_buffer,
+                  float*               dm_low,
+                  float*               dm_high,
+                  float*               dm_step,
+                  float                tsamp,
+                  int                  candidate_algorithm,
+                  float*               d_MSD_workarea,
+                  unsigned short*      d_output_taps,
+                  float*               d_MSD_interpolated,
+                  unsigned long int    maxTimeSamples,
+                  int                  enable_msd_baselinenoise,
+                  const bool           dump_to_disk,
+                  const bool           dump_to_user,
+                  analysis_output&     output) {
   //--------> Task
   int max_boxcar_width    = (int)(max_boxcar_width_in_sec / tsamp);
   int max_width_performed = 0;

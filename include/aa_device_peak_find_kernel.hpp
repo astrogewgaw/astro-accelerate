@@ -1,8 +1,6 @@
 #ifndef ASTRO_ACCELERATE_AA_DEVICE_PEAK_FIND_KERNEL_HPP
 #define ASTRO_ACCELERATE_AA_DEVICE_PEAK_FIND_KERNEL_HPP
 
-#include "aa_device_threshold_kernel.hpp"
-
 namespace astroaccelerate {
 
 /** \brief Kernel wrapper function for dilate_peak_find kernel function. */

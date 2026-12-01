@@ -4,7 +4,6 @@
 #include <cuda_runtime.h>
 #include <cuda_runtime_api.h>
 #include <cufft.h>
-#include <iostream>
 
 namespace astroaccelerate {
 
@@ -93,7 +92,7 @@ Reduce_SM(float* M, float* S, int* j, float* s_par_MSD, int* s_par_nElements) {
   (*j) = s_par_nElements[threadIdx.x];
 
   for(int i = (blockDim.x >> 1); i > HALF_WARP; i = i >> 1) {
-    if(threadIdx.x < i) {
+    if(threadIdx.x < (unsigned int)i) {
       jv = s_par_nElements[i + threadIdx.x];
       if(jv != 0) {
         if((*j) == 0) {
@@ -155,13 +154,13 @@ __device__ __inline__ void MSD_block(float*             d_input,
   S        = 0;
   j        = 0;
   int spos = threadIdx.x;
-  if(spos < (*nSamples)) {
+  if((unsigned long)spos < (*nSamples)) {
     ftemp = (float)d_input[spos];
     Initiate(&M, &S, &j, ftemp);
 
     spos = spos + blockDim.x;
     for(int xf = 1; xf < (*x_steps); xf++) {
-      if(spos < (*nSamples)) {
+      if((unsigned long)spos < (*nSamples)) {
         ftemp = (float)d_input[spos];
         Add_one(&M, &S, &j, ftemp);
         spos = spos + blockDim.x;
@@ -212,9 +211,9 @@ MSD_block_outlier_rejection(float*             d_input,
   S        = 0;
   j        = 0;
   int spos = threadIdx.x;
-  if(spos < (*nSamples)) {
+  if((unsigned long)spos < (*nSamples)) {
     for(int xf = 0; xf < (*x_steps); xf++) {
-      if(spos < (*nSamples)) {
+      if((unsigned long)spos < (*nSamples)) {
         ftemp = (float)d_input[spos];
         if((ftemp > limit_down) && (ftemp < limit_up)) {
           if(j == 0) {
@@ -399,12 +398,12 @@ __global__ void GPU_kernel_segmented_median(float*  d_segmented_MSD,
 
   int local_pos;
   local_pos = start_pos + threadIdx.x;
-  if(threadIdx.x < active_range && local_pos < nSamples) {
+  if(threadIdx.x < (unsigned int)active_range && (size_t)local_pos < nSamples) {
     float2 value          = d_input[blockIdx.y * nSamples + local_pos];
     s_values[threadIdx.x] = value.x * value.x + value.y * value.y;
   }
-  if((threadIdx.x + const_params::nThreads) < active_range &&
-     (local_pos + +const_params::nThreads) < nSamples) {
+  if((threadIdx.x + const_params::nThreads) < (unsigned int)active_range &&
+     (size_t)(local_pos + +const_params::nThreads) < nSamples) {
     float2 value =
         d_input[blockIdx.y * nSamples + const_params::nThreads + local_pos];
     s_values[const_params::nThreads + threadIdx.x] =
@@ -443,7 +442,7 @@ __global__ void GPU_kernel_spectrum_whitening_SGP2(float*  d_segmented_MSD,
         d_segmented_MSD[blockIdx.y * nSegments + blockIdx.x] * 1.44269504088896;
     float  norm       = 1.0 / sqrt(current_mean);
     size_t global_pos = blockIdx.y * nSamples + threadIdx.x;
-    if(threadIdx.x < (current_range >> 1)) {
+    if(threadIdx.x < (unsigned int)(current_range >> 1)) {
       d_input[global_pos].x *= norm;
       d_input[global_pos].y *= norm;
     }
@@ -471,7 +470,7 @@ __global__ void GPU_kernel_spectrum_whitening_SGP2(float*  d_segmented_MSD,
     float norm      = 1.0 / sqrt(previous_mean + slope * i);
     int   local_pos = fm1_pos + (previous_range >> 1) + i;
 
-    if(i >= 0 && i < range && local_pos < nSamples) {
+    if(i >= 0 && i < range && (size_t)local_pos < nSamples) {
       size_t global_pos = blockIdx.y * nSamples + local_pos;
       d_input[global_pos].x *= norm;
       d_input[global_pos].y *= norm;
@@ -479,7 +478,7 @@ __global__ void GPU_kernel_spectrum_whitening_SGP2(float*  d_segmented_MSD,
 
     if(blockIdx.x == (gridDim.x - 2)) {
       int local_pos = fm1_pos + (previous_range >> 1) + range + threadIdx.x;
-      if(local_pos < nSamples) {
+      if((size_t)local_pos < nSamples) {
         size_t global_pos = blockIdx.y * nSamples + local_pos;
         d_input[global_pos].x *= norm;
         d_input[global_pos].y *= norm;

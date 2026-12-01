@@ -1,6 +1,5 @@
 #include "aa_device_dedispersion_kernel.hpp"
 
-#include "aa_timelog.hpp"
 #include "float.h"
 #include <stdio.h>
 
@@ -603,7 +602,9 @@ void call_kernel_shared_dedisperse_kernel_4bit_4096chan(
     const float&          mstartdm,
     const float&          mdmstep,
     const int             nchans) {
-  unsigned int chan_counter = (int)(ceil(nchans / 4096));
+  // Number of whole blocks of 4096 channels processed by the kernel (the
+  // previous ceil() of this integer division had no effect).
+  unsigned int chan_counter = nchans / 4096;
   cudaFuncSetCacheConfig(shared_dedisperse_kernel_4bit_4096p,
                          cudaFuncCachePreferShared);
   shared_dedisperse_kernel_4bit_4096p<<<block_size, grid_size>>>(
@@ -645,14 +646,14 @@ void call_kernel_shared_dedisperse_kernel_16(const dim3&           block_size,
  * 16bit data and when number of channels is greater than 8192 kernel function.
  */
 void call_kernel_shared_dedisperse_kernel_16_nchan8192p(
-    const dim3&           block_size,
-    const dim3&           grid_size,
-    const int&            bin,
-    unsigned short* const d_input,
-    float* const          d_output,
-    float* const          d_dm_shifts,
-    const float&          mstartdm,
-    const float&          mdmstep) {
+    const dim3&                   block_size,
+    const dim3&                   grid_size,
+    const int&                    bin,
+    unsigned short* const         d_input,
+    float* const                  d_output,
+    [[maybe_unused]] float* const d_dm_shifts,
+    const float&                  mstartdm,
+    const float&                  mdmstep) {
   cudaFuncSetCacheConfig(shared_dedisperse_kernel_16_nchan8192p,
                          cudaFuncCachePreferShared);
   shared_dedisperse_kernel_16<<<block_size, grid_size>>>(

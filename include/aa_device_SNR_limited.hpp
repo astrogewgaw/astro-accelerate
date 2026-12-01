@@ -1,9 +1,6 @@
 #ifndef ASTRO_ACCELERATE_AA_DEVICE_SNR_LIMITED_HPP
 #define ASTRO_ACCELERATE_AA_DEVICE_SNR_LIMITED_HPP
 
-#include "aa_device_SNR_limited_kernel.hpp"
-#include "aa_params.hpp"
-
 namespace astroaccelerate {
 
 extern void SNR_limited_init(void);

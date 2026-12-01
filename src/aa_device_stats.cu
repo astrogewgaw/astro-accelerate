@@ -2,18 +2,16 @@
 #include "aa_log.hpp"
 #include "aa_params.hpp"
 #include <cufft.h>
-#include <stdio.h>
-#include <time.h>
 
 namespace astroaccelerate {
 /** \brief Returns stats. */
-void stats_gpu(cudaEvent_t  event,
-               cudaStream_t stream,
-               int          samps,
-               float*       mean,
-               float*       stddev,
-               float*       h_signal_power,
-               float*       d_signal_power) {
+void stats_gpu(cudaEvent_t             event,
+               cudaStream_t            stream,
+               int                     samps,
+               float*                  mean,
+               float*                  stddev,
+               [[maybe_unused]] float* h_signal_power,
+               float*                  d_signal_power) {
   int a;
   int trials = (2 * ACCMAX + ACCSTEP) / ACCSTEP;
 

@@ -130,7 +130,7 @@
   vsubus4(a,b)    per-byte subtraction with unsigned saturation: sat.u8 (a - b)
 */
 
-static __device__ __forceinline__ unsigned int vabs2(unsigned int a) {
+__device__ __forceinline__ unsigned int vabs2(unsigned int a) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int b = 0, c = 0;
@@ -165,7 +165,7 @@ static __device__ __forceinline__ unsigned int vabs2(unsigned int a) {
   return r; // halfword-wise absolute value, with wrap-around
 }
 
-static __device__ __forceinline__ unsigned int vabsss2(unsigned int a) {
+__device__ __forceinline__ unsigned int vabsss2(unsigned int a) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int b = 0, c = 0;
@@ -208,8 +208,7 @@ static __device__ __forceinline__ unsigned int vabsss2(unsigned int a) {
   return r; // halfword-wise absolute value with signed saturation
 }
 
-static __device__ __forceinline__ unsigned int vadd2(unsigned int a,
-                                                     unsigned int b) {
+__device__ __forceinline__ unsigned int vadd2(unsigned int a, unsigned int b) {
   unsigned int s, t;
 #if __CUDA_ARCH__ >= 300
   s = 0;
@@ -224,8 +223,8 @@ static __device__ __forceinline__ unsigned int vadd2(unsigned int a,
   return t; // halfword-wise sum, with wrap around
 }
 
-static __device__ __forceinline__ unsigned int vaddss2(unsigned int a,
-                                                       unsigned int b) {
+__device__ __forceinline__ unsigned int vaddss2(unsigned int a,
+                                                unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -256,8 +255,8 @@ static __device__ __forceinline__ unsigned int vaddss2(unsigned int a,
   return r; // halfword-wise sum with signed saturation
 }
 
-static __device__ __forceinline__ unsigned int vaddus2(unsigned int a,
-                                                       unsigned int b) {
+__device__ __forceinline__ unsigned int vaddus2(unsigned int a,
+                                                unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -284,8 +283,7 @@ static __device__ __forceinline__ unsigned int vaddus2(unsigned int a,
   return r; // halfword-wise sum with unsigned saturation
 }
 
-static __device__ __forceinline__ unsigned int vavgs2(unsigned int a,
-                                                      unsigned int b) {
+__device__ __forceinline__ unsigned int vavgs2(unsigned int a, unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -329,8 +327,7 @@ static __device__ __forceinline__ unsigned int vavgs2(unsigned int a,
   return r; // halfword-wise average of signed integers
 }
 
-static __device__ __forceinline__ unsigned int vavgu2(unsigned int a,
-                                                      unsigned int b) {
+__device__ __forceinline__ unsigned int vavgu2(unsigned int a, unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -347,8 +344,8 @@ static __device__ __forceinline__ unsigned int vavgu2(unsigned int a,
   return r; // halfword-wise average of unsigned integers
 }
 
-static __device__ __forceinline__ unsigned int vhaddu2(unsigned int a,
-                                                       unsigned int b) {
+__device__ __forceinline__ unsigned int vhaddu2(unsigned int a,
+                                                unsigned int b) {
   // HAKMEM #23: a + b = 2 * (a & b) + (a ^ b) ==>
   // (a + b) / 2 = (a & b) + ((a ^ b) >> 1)
   unsigned int r, s;
@@ -360,8 +357,8 @@ static __device__ __forceinline__ unsigned int vhaddu2(unsigned int a,
   return r; // halfword-wise average of unsigned ints, rounded down
 }
 
-static __device__ __forceinline__ unsigned int vcmpeq2(unsigned int a,
-                                                       unsigned int b) {
+__device__ __forceinline__ unsigned int vcmpeq2(unsigned int a,
+                                                unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -387,8 +384,8 @@ static __device__ __forceinline__ unsigned int vcmpeq2(unsigned int a,
   return r; // halfword-wise (un)signed eq comparison, mask result
 }
 
-static __device__ __forceinline__ unsigned int vcmpges2(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vcmpges2(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -421,8 +418,8 @@ static __device__ __forceinline__ unsigned int vcmpges2(unsigned int a,
   return r; // halfword-wise signed gt-eq comparison, mask result
 }
 
-static __device__ __forceinline__ unsigned int vcmpgeu2(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vcmpgeu2(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -444,8 +441,8 @@ static __device__ __forceinline__ unsigned int vcmpgeu2(unsigned int a,
   return r; // halfword-wise unsigned gt-eq comparison, mask result
 }
 
-static __device__ __forceinline__ unsigned int vcmpgts2(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vcmpgts2(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -478,8 +475,8 @@ static __device__ __forceinline__ unsigned int vcmpgts2(unsigned int a,
   return r; // halfword-wise signed gt comparison with mask result
 }
 
-static __device__ __forceinline__ unsigned int vcmpgtu2(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vcmpgtu2(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -501,8 +498,8 @@ static __device__ __forceinline__ unsigned int vcmpgtu2(unsigned int a,
   return r; // halfword-wise unsigned gt comparison, mask result
 }
 
-static __device__ __forceinline__ unsigned int vcmples2(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vcmples2(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -535,8 +532,8 @@ static __device__ __forceinline__ unsigned int vcmples2(unsigned int a,
   return r; // halfword-wise signed lt-eq comparison, mask result
 }
 
-static __device__ __forceinline__ unsigned int vcmpleu2(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vcmpleu2(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -558,8 +555,8 @@ static __device__ __forceinline__ unsigned int vcmpleu2(unsigned int a,
   return r; // halfword-wise unsigned lt-eq comparison, mask result
 }
 
-static __device__ __forceinline__ unsigned int vcmplts2(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vcmplts2(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -592,8 +589,8 @@ static __device__ __forceinline__ unsigned int vcmplts2(unsigned int a,
   return r; // halfword-wise signed lt comparison with mask result
 }
 
-static __device__ __forceinline__ unsigned int vcmpltu2(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vcmpltu2(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -615,8 +612,8 @@ static __device__ __forceinline__ unsigned int vcmpltu2(unsigned int a,
   return r; // halfword-wise unsigned lt comparison, mask result
 }
 
-static __device__ __forceinline__ unsigned int vcmpne2(unsigned int a,
-                                                       unsigned int b) {
+__device__ __forceinline__ unsigned int vcmpne2(unsigned int a,
+                                                unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -642,8 +639,8 @@ static __device__ __forceinline__ unsigned int vcmpne2(unsigned int a,
   return r; // halfword-wise (un)signed ne comparison, mask result
 }
 
-static __device__ __forceinline__ unsigned int vabsdiffu2(unsigned int a,
-                                                          unsigned int b) {
+__device__ __forceinline__ unsigned int vabsdiffu2(unsigned int a,
+                                                   unsigned int b) {
   unsigned int r, s;
 #if __CUDA_ARCH__ >= 300
   s = 0;
@@ -665,8 +662,7 @@ static __device__ __forceinline__ unsigned int vabsdiffu2(unsigned int a,
   return r; // halfword-wise absolute difference of unsigned ints
 }
 
-static __device__ __forceinline__ unsigned int vmaxs2(unsigned int a,
-                                                      unsigned int b) {
+__device__ __forceinline__ unsigned int vmaxs2(unsigned int a, unsigned int b) {
   unsigned int r, s;
 #if __CUDA_ARCH__ >= 300
   s = 0;
@@ -684,8 +680,7 @@ static __device__ __forceinline__ unsigned int vmaxs2(unsigned int a,
   return r; // halfword-wise maximum of signed integers
 }
 
-static __device__ __forceinline__ unsigned int vmaxu2(unsigned int a,
-                                                      unsigned int b) {
+__device__ __forceinline__ unsigned int vmaxu2(unsigned int a, unsigned int b) {
   unsigned int r, s;
 #if __CUDA_ARCH__ >= 300
   s = 0;
@@ -703,8 +698,7 @@ static __device__ __forceinline__ unsigned int vmaxu2(unsigned int a,
   return r; // halfword-wise maximum of unsigned integers
 }
 
-static __device__ __forceinline__ unsigned int vmins2(unsigned int a,
-                                                      unsigned int b) {
+__device__ __forceinline__ unsigned int vmins2(unsigned int a, unsigned int b) {
   unsigned int r, s;
 #if __CUDA_ARCH__ >= 300
   s = 0;
@@ -722,8 +716,7 @@ static __device__ __forceinline__ unsigned int vmins2(unsigned int a,
   return r; // halfword-wise minimum of signed integers
 }
 
-static __device__ __forceinline__ unsigned int vminu2(unsigned int a,
-                                                      unsigned int b) {
+__device__ __forceinline__ unsigned int vminu2(unsigned int a, unsigned int b) {
   unsigned int r, s;
 #if __CUDA_ARCH__ >= 300
   s = 0;
@@ -741,8 +734,8 @@ static __device__ __forceinline__ unsigned int vminu2(unsigned int a,
   return r; // halfword-wise minimum of unsigned integers
 }
 
-static __device__ __forceinline__ unsigned int vseteq2(unsigned int a,
-                                                       unsigned int b) {
+__device__ __forceinline__ unsigned int vseteq2(unsigned int a,
+                                                unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -760,8 +753,8 @@ static __device__ __forceinline__ unsigned int vseteq2(unsigned int a,
   return r; // halfword-wise (un)signed eq comparison, bool result
 }
 
-static __device__ __forceinline__ unsigned int vsetges2(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vsetges2(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -793,8 +786,8 @@ static __device__ __forceinline__ unsigned int vsetges2(unsigned int a,
   return r; // halfword-wise signed gt-eq comparison, bool result
 }
 
-static __device__ __forceinline__ unsigned int vsetgeu2(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vsetgeu2(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -808,8 +801,8 @@ static __device__ __forceinline__ unsigned int vsetgeu2(unsigned int a,
   return r; // halfword-wise unsigned gt-eq comparison, bool result
 }
 
-static __device__ __forceinline__ unsigned int vsetgts2(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vsetgts2(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -841,8 +834,8 @@ static __device__ __forceinline__ unsigned int vsetgts2(unsigned int a,
   return r; // halfword-wise signed gt comparison with bool result
 }
 
-static __device__ __forceinline__ unsigned int vsetgtu2(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vsetgtu2(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -856,8 +849,8 @@ static __device__ __forceinline__ unsigned int vsetgtu2(unsigned int a,
   return r; // halfword-wise unsigned gt comparison, bool result
 }
 
-static __device__ __forceinline__ unsigned int vsetles2(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vsetles2(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -889,8 +882,8 @@ static __device__ __forceinline__ unsigned int vsetles2(unsigned int a,
   return r; // halfword-wise signed lt-eq comparison, bool result
 }
 
-static __device__ __forceinline__ unsigned int vsetleu2(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vsetleu2(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -904,8 +897,8 @@ static __device__ __forceinline__ unsigned int vsetleu2(unsigned int a,
   return r; // halfword-wise unsigned lt-eq comparison, bool result
 }
 
-static __device__ __forceinline__ unsigned int vsetlts2(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vsetlts2(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -937,8 +930,8 @@ static __device__ __forceinline__ unsigned int vsetlts2(unsigned int a,
   return r; // halfword-wise signed lt comparison with bool result
 }
 
-static __device__ __forceinline__ unsigned int vsetltu2(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vsetltu2(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -952,8 +945,8 @@ static __device__ __forceinline__ unsigned int vsetltu2(unsigned int a,
   return r; // halfword-wise unsigned lt comparison, bool result
 }
 
-static __device__ __forceinline__ unsigned int vsetne2(unsigned int a,
-                                                       unsigned int b) {
+__device__ __forceinline__ unsigned int vsetne2(unsigned int a,
+                                                unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -971,8 +964,7 @@ static __device__ __forceinline__ unsigned int vsetne2(unsigned int a,
   return r; // halfword-wise (un)signed ne comparison, bool result
 }
 
-static __device__ __forceinline__ unsigned int vsadu2(unsigned int a,
-                                                      unsigned int b) {
+__device__ __forceinline__ unsigned int vsadu2(unsigned int a, unsigned int b) {
   unsigned int r, s;
 #if __CUDA_ARCH__ >= 300
   s = 0;
@@ -1001,8 +993,7 @@ static __device__ __forceinline__ unsigned int vsadu2(unsigned int a,
   return r; // halfword-wise sum of abs differences of unsigned int
 }
 
-static __device__ __forceinline__ unsigned int vsub2(unsigned int a,
-                                                     unsigned int b) {
+__device__ __forceinline__ unsigned int vsub2(unsigned int a, unsigned int b) {
   unsigned int s, t;
 #if __CUDA_ARCH__ >= 300
   s = 0;
@@ -1017,8 +1008,8 @@ static __device__ __forceinline__ unsigned int vsub2(unsigned int a,
   return t; // halfword-wise difference
 }
 
-static __device__ __forceinline__ unsigned int vsubss2(unsigned int a,
-                                                       unsigned int b) {
+__device__ __forceinline__ unsigned int vsubss2(unsigned int a,
+                                                unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -1049,8 +1040,8 @@ static __device__ __forceinline__ unsigned int vsubss2(unsigned int a,
   return r; // halfword-wise difference with signed saturation
 }
 
-static __device__ __forceinline__ unsigned int vsubus2(unsigned int a,
-                                                       unsigned int b) {
+__device__ __forceinline__ unsigned int vsubus2(unsigned int a,
+                                                unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -1077,16 +1068,16 @@ static __device__ __forceinline__ unsigned int vsubus2(unsigned int a,
   return r; // halfword-wise difference with unsigned saturation
 }
 
-static __device__ __forceinline__ unsigned int vneg2(unsigned int a) {
+__device__ __forceinline__ unsigned int vneg2(unsigned int a) {
   return vsub2(0, a); // halfword-wise negation with wrap-around
 }
 
-static __device__ __forceinline__ unsigned int vnegss2(unsigned int a) {
+__device__ __forceinline__ unsigned int vnegss2(unsigned int a) {
   return vsubss2(0, a); // halfword-wise negation with signed saturation
 }
 
-static __device__ __forceinline__ unsigned int vabsdiffs2(unsigned int a,
-                                                          unsigned int b) {
+__device__ __forceinline__ unsigned int vabsdiffs2(unsigned int a,
+                                                   unsigned int b) {
   unsigned int r, s;
 #if __CUDA_ARCH__ >= 300
   s = 0;
@@ -1101,8 +1092,7 @@ static __device__ __forceinline__ unsigned int vabsdiffs2(unsigned int a,
   return r; // halfword-wise absolute difference of signed integers
 }
 
-static __device__ __forceinline__ unsigned int vsads2(unsigned int a,
-                                                      unsigned int b) {
+__device__ __forceinline__ unsigned int vsads2(unsigned int a, unsigned int b) {
   unsigned int r, s;
 #if __CUDA_ARCH__ >= 300
   s = 0;
@@ -1116,7 +1106,7 @@ static __device__ __forceinline__ unsigned int vsads2(unsigned int a,
   return r; // halfword-wise sum of abs. differences of signed ints
 }
 
-static __device__ __forceinline__ unsigned int vabs4(unsigned int a) {
+__device__ __forceinline__ unsigned int vabs4(unsigned int a) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int b = 0, c = 0;
@@ -1151,7 +1141,7 @@ static __device__ __forceinline__ unsigned int vabs4(unsigned int a) {
   return r; // byte-wise absolute value, with wrap-around
 }
 
-static __device__ __forceinline__ unsigned int vabsss4(unsigned int a) {
+__device__ __forceinline__ unsigned int vabsss4(unsigned int a) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int b = 0, c = 0;
@@ -1194,8 +1184,7 @@ static __device__ __forceinline__ unsigned int vabsss4(unsigned int a) {
   return r; // byte-wise absolute value with signed saturation
 }
 
-static __device__ __forceinline__ unsigned int vadd4(unsigned int a,
-                                                     unsigned int b) {
+__device__ __forceinline__ unsigned int vadd4(unsigned int a, unsigned int b) {
 #if __CUDA_ARCH__ >= 300
   unsigned int r, c = 0;
   asm("vadd4.u32.u32.u32 %0,%1,%2,%3;" : "=r"(r) : "r"(a), "r"(b), "r"(c));
@@ -1211,8 +1200,8 @@ static __device__ __forceinline__ unsigned int vadd4(unsigned int a,
   return r; // byte-wise sum, with wrap-around
 }
 
-static __device__ __forceinline__ unsigned int vaddss4(unsigned int a,
-                                                       unsigned int b) {
+__device__ __forceinline__ unsigned int vaddss4(unsigned int a,
+                                                unsigned int b) {
 #if __CUDA_ARCH__ >= 300
   unsigned int r, c = 0;
   asm("vadd4.sat.s32.s32.s32 %0,%1,%2,%3;" : "=r"(r) : "r"(a), "r"(b), "r"(c));
@@ -1290,8 +1279,8 @@ static __device__ __forceinline__ unsigned int vaddss4(unsigned int a,
   return r; // byte-wise sum with signed saturation
 }
 
-static __device__ __forceinline__ unsigned int vaddus4(unsigned int a,
-                                                       unsigned int b) {
+__device__ __forceinline__ unsigned int vaddus4(unsigned int a,
+                                                unsigned int b) {
 #if __CUDA_ARCH__ >= 300
   unsigned int r, c = 0;
   asm("vadd4.u32.u32.u32.sat %0,%1,%2,%3;" : "=r"(r) : "r"(a), "r"(b), "r"(c));
@@ -1356,8 +1345,7 @@ static __device__ __forceinline__ unsigned int vaddus4(unsigned int a,
   return r; // byte-wise sum with unsigned saturation
 }
 
-static __device__ __forceinline__ unsigned int vavgs4(unsigned int a,
-                                                      unsigned int b) {
+__device__ __forceinline__ unsigned int vavgs4(unsigned int a, unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -1401,8 +1389,7 @@ static __device__ __forceinline__ unsigned int vavgs4(unsigned int a,
   return r; // byte-wise average of signed integers
 }
 
-static __device__ __forceinline__ unsigned int vavgu4(unsigned int a,
-                                                      unsigned int b) {
+__device__ __forceinline__ unsigned int vavgu4(unsigned int a, unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -1419,8 +1406,8 @@ static __device__ __forceinline__ unsigned int vavgu4(unsigned int a,
   return r; // byte-wise average of unsigned integers
 }
 
-static __device__ __forceinline__ unsigned int vhaddu4(unsigned int a,
-                                                       unsigned int b) {
+__device__ __forceinline__ unsigned int vhaddu4(unsigned int a,
+                                                unsigned int b) {
   // HAKMEM #23: a + b = 2 * (a & b) + (a ^ b) ==>
   // (a + b) / 2 = (a & b) + ((a ^ b) >> 1)
   unsigned int r, s;
@@ -1432,8 +1419,8 @@ static __device__ __forceinline__ unsigned int vhaddu4(unsigned int a,
   return s; // byte-wise average of unsigned integers, rounded down
 }
 
-static __device__ __forceinline__ unsigned int vcmpeq4(unsigned int a,
-                                                       unsigned int b) {
+__device__ __forceinline__ unsigned int vcmpeq4(unsigned int a,
+                                                unsigned int b) {
   unsigned int c, r;
 #if __CUDA_ARCH__ >= 300
   r = 0;
@@ -1459,8 +1446,8 @@ static __device__ __forceinline__ unsigned int vcmpeq4(unsigned int a,
   return r; // byte-wise (un)signed eq comparison with mask result
 }
 
-static __device__ __forceinline__ unsigned int vcmpges4(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vcmpges4(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -1496,8 +1483,8 @@ static __device__ __forceinline__ unsigned int vcmpges4(unsigned int a,
   return r; // byte-wise signed gt-eq comparison with mask result
 }
 
-static __device__ __forceinline__ unsigned int vcmpgeu4(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vcmpgeu4(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -1519,8 +1506,8 @@ static __device__ __forceinline__ unsigned int vcmpgeu4(unsigned int a,
   return r; // byte-wise unsigned gt-eq comparison with mask result
 }
 
-static __device__ __forceinline__ unsigned int vcmpgts4(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vcmpgts4(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -1559,8 +1546,8 @@ static __device__ __forceinline__ unsigned int vcmpgts4(unsigned int a,
   return r; // byte-wise signed gt comparison with mask result
 }
 
-static __device__ __forceinline__ unsigned int vcmpgtu4(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vcmpgtu4(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -1582,8 +1569,8 @@ static __device__ __forceinline__ unsigned int vcmpgtu4(unsigned int a,
   return r; // byte-wise unsigned gt comparison with mask result
 }
 
-static __device__ __forceinline__ unsigned int vcmples4(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vcmples4(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -1622,8 +1609,8 @@ static __device__ __forceinline__ unsigned int vcmples4(unsigned int a,
   return r; // byte-wise signed lt-eq comparison with mask result
 }
 
-static __device__ __forceinline__ unsigned int vcmpleu4(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vcmpleu4(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -1645,8 +1632,8 @@ static __device__ __forceinline__ unsigned int vcmpleu4(unsigned int a,
   return r; // byte-wise unsigned lt-eq comparison with mask result
 }
 
-static __device__ __forceinline__ unsigned int vcmplts4(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vcmplts4(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -1684,8 +1671,8 @@ static __device__ __forceinline__ unsigned int vcmplts4(unsigned int a,
   return r; // byte-wise signed lt comparison with mask result
 }
 
-static __device__ __forceinline__ unsigned int vcmpltu4(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vcmpltu4(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -1707,8 +1694,8 @@ static __device__ __forceinline__ unsigned int vcmpltu4(unsigned int a,
   return r; // byte-wise unsigned lt comparison with mask result
 }
 
-static __device__ __forceinline__ unsigned int vcmpne4(unsigned int a,
-                                                       unsigned int b) {
+__device__ __forceinline__ unsigned int vcmpne4(unsigned int a,
+                                                unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -1734,8 +1721,8 @@ static __device__ __forceinline__ unsigned int vcmpne4(unsigned int a,
   return r; // byte-wise (un)signed ne comparison with mask result
 }
 
-static __device__ __forceinline__ unsigned int vabsdiffu4(unsigned int a,
-                                                          unsigned int b) {
+__device__ __forceinline__ unsigned int vabsdiffu4(unsigned int a,
+                                                   unsigned int b) {
   unsigned int r, s;
 #if __CUDA_ARCH__ >= 300
   s = 0;
@@ -1750,8 +1737,7 @@ static __device__ __forceinline__ unsigned int vabsdiffu4(unsigned int a,
   return r; // byte-wise absolute difference of unsigned integers
 }
 
-static __device__ __forceinline__ unsigned int vmaxs4(unsigned int a,
-                                                      unsigned int b) {
+__device__ __forceinline__ unsigned int vmaxs4(unsigned int a, unsigned int b) {
   unsigned int r, s;
 #if __CUDA_ARCH__ >= 300
   s = 0;
@@ -1765,8 +1751,7 @@ static __device__ __forceinline__ unsigned int vmaxs4(unsigned int a,
   return r; // byte-wise maximum of signed integers
 }
 
-static __device__ __forceinline__ unsigned int vmaxu4(unsigned int a,
-                                                      unsigned int b) {
+__device__ __forceinline__ unsigned int vmaxu4(unsigned int a, unsigned int b) {
   unsigned int r, s;
 #if __CUDA_ARCH__ >= 300
   s = 0;
@@ -1780,8 +1765,7 @@ static __device__ __forceinline__ unsigned int vmaxu4(unsigned int a,
   return r; // byte-wise maximum of unsigned integers
 }
 
-static __device__ __forceinline__ unsigned int vmins4(unsigned int a,
-                                                      unsigned int b) {
+__device__ __forceinline__ unsigned int vmins4(unsigned int a, unsigned int b) {
   unsigned int r, s;
 #if __CUDA_ARCH__ >= 300
   s = 0;
@@ -1795,8 +1779,7 @@ static __device__ __forceinline__ unsigned int vmins4(unsigned int a,
   return r; // byte-wise minimum of signed integers
 }
 
-static __device__ __forceinline__ unsigned int vminu4(unsigned int a,
-                                                      unsigned int b) {
+__device__ __forceinline__ unsigned int vminu4(unsigned int a, unsigned int b) {
   unsigned int r, s;
 #if __CUDA_ARCH__ >= 300
   s = 0;
@@ -1809,8 +1792,8 @@ static __device__ __forceinline__ unsigned int vminu4(unsigned int a,
 #endif      /* __CUDA_ARCH__ >= 300 */
   return r; // byte-wise minimum of unsigned integers
 }
-static __device__ __forceinline__ unsigned int vseteq4(unsigned int a,
-                                                       unsigned int b) {
+__device__ __forceinline__ unsigned int vseteq4(unsigned int a,
+                                                unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -1828,8 +1811,8 @@ static __device__ __forceinline__ unsigned int vseteq4(unsigned int a,
   return r; // byte-wise (un)signed eq comparison with bool result
 }
 
-static __device__ __forceinline__ unsigned int vsetles4(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vsetles4(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -1860,8 +1843,8 @@ static __device__ __forceinline__ unsigned int vsetles4(unsigned int a,
   return r; // byte-wise signed lt-eq comparison with bool result
 }
 
-static __device__ __forceinline__ unsigned int vsetleu4(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vsetleu4(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -1875,8 +1858,8 @@ static __device__ __forceinline__ unsigned int vsetleu4(unsigned int a,
   return r; // byte-wise unsigned lt-eq comparison with bool result
 }
 
-static __device__ __forceinline__ unsigned int vsetlts4(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vsetlts4(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -1906,8 +1889,8 @@ static __device__ __forceinline__ unsigned int vsetlts4(unsigned int a,
   return r; // byte-wise signed lt comparison with bool result
 }
 
-static __device__ __forceinline__ unsigned int vsetltu4(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vsetltu4(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -1921,8 +1904,8 @@ static __device__ __forceinline__ unsigned int vsetltu4(unsigned int a,
   return r; // byte-wise unsigned lt comparison with bool result
 }
 
-static __device__ __forceinline__ unsigned int vsetges4(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vsetges4(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -1950,8 +1933,8 @@ static __device__ __forceinline__ unsigned int vsetges4(unsigned int a,
   return r; // byte-wise signed gt-eq comparison with bool result
 }
 
-static __device__ __forceinline__ unsigned int vsetgeu4(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vsetgeu4(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -1965,8 +1948,8 @@ static __device__ __forceinline__ unsigned int vsetgeu4(unsigned int a,
   return r; // byte-wise unsigned gt-eq comparison with bool result
 }
 
-static __device__ __forceinline__ unsigned int vsetgts4(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vsetgts4(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -1997,8 +1980,8 @@ static __device__ __forceinline__ unsigned int vsetgts4(unsigned int a,
   return r; // byte-wise signed gt comparison with mask result
 }
 
-static __device__ __forceinline__ unsigned int vsetgtu4(unsigned int a,
-                                                        unsigned int b) {
+__device__ __forceinline__ unsigned int vsetgtu4(unsigned int a,
+                                                 unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -2012,8 +1995,8 @@ static __device__ __forceinline__ unsigned int vsetgtu4(unsigned int a,
   return r; // byte-wise unsigned gt comparison with bool result
 }
 
-static __device__ __forceinline__ unsigned int vsetne4(unsigned int a,
-                                                       unsigned int b) {
+__device__ __forceinline__ unsigned int vsetne4(unsigned int a,
+                                                unsigned int b) {
   unsigned int r, c;
 #if __CUDA_ARCH__ >= 300
   c = 0;
@@ -2031,8 +2014,7 @@ static __device__ __forceinline__ unsigned int vsetne4(unsigned int a,
   return r; // byte-wise (un)signed ne comparison with bool result
 }
 
-static __device__ __forceinline__ unsigned int vsadu4(unsigned int a,
-                                                      unsigned int b) {
+__device__ __forceinline__ unsigned int vsadu4(unsigned int a, unsigned int b) {
   unsigned int r, s;
 #if __CUDA_ARCH__ >= 300
   s = 0;
@@ -2048,8 +2030,7 @@ static __device__ __forceinline__ unsigned int vsadu4(unsigned int a,
   return r; // byte-wise sum of absol. differences of unsigned ints
 }
 
-static __device__ __forceinline__ unsigned int vsub4(unsigned int a,
-                                                     unsigned int b) {
+__device__ __forceinline__ unsigned int vsub4(unsigned int a, unsigned int b) {
 #if __CUDA_ARCH__ >= 300
   unsigned int r, c = 0;
   asm("vsub4.u32.u32.u32 %0,%1,%2,%3;" : "=r"(r) : "r"(a), "r"(b), "r"(c));
@@ -2065,8 +2046,8 @@ static __device__ __forceinline__ unsigned int vsub4(unsigned int a,
   return r; // byte-wise difference
 }
 
-static __device__ __forceinline__ unsigned int vsubss4(unsigned int a,
-                                                       unsigned int b) {
+__device__ __forceinline__ unsigned int vsubss4(unsigned int a,
+                                                unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -2145,8 +2126,8 @@ static __device__ __forceinline__ unsigned int vsubss4(unsigned int a,
   return r; // byte-wise difference with signed saturation
 }
 
-static __device__ __forceinline__ unsigned int vsubus4(unsigned int a,
-                                                       unsigned int b) {
+__device__ __forceinline__ unsigned int vsubus4(unsigned int a,
+                                                unsigned int b) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int c = 0;
@@ -2208,11 +2189,11 @@ static __device__ __forceinline__ unsigned int vsubus4(unsigned int a,
   return r; // byte-wise difference with unsigned saturation
 }
 
-static __device__ __forceinline__ unsigned int vneg4(unsigned int a) {
+__device__ __forceinline__ unsigned int vneg4(unsigned int a) {
   return vsub4(0, a); // byte-wise negation with wrap-around
 }
 
-static __device__ __forceinline__ unsigned int vnegss4(unsigned int a) {
+__device__ __forceinline__ unsigned int vnegss4(unsigned int a) {
   unsigned int r;
 #if __CUDA_ARCH__ >= 300
   unsigned int s = 0;
@@ -2235,8 +2216,8 @@ static __device__ __forceinline__ unsigned int vnegss4(unsigned int a) {
   return r; // byte-wise negation with signed saturation
 }
 
-static __device__ __forceinline__ unsigned int vabsdiffs4(unsigned int a,
-                                                          unsigned int b) {
+__device__ __forceinline__ unsigned int vabsdiffs4(unsigned int a,
+                                                   unsigned int b) {
   unsigned int r, s;
 #if __CUDA_ARCH__ >= 300
   s = 0;
@@ -2251,8 +2232,7 @@ static __device__ __forceinline__ unsigned int vabsdiffs4(unsigned int a,
   return r; // byte-wise absolute difference of signed integers
 }
 
-static __device__ __forceinline__ unsigned int vsads4(unsigned int a,
-                                                      unsigned int b) {
+__device__ __forceinline__ unsigned int vsads4(unsigned int a, unsigned int b) {
   unsigned int r, s;
 #if __CUDA_ARCH__ >= 300
   s = 0;

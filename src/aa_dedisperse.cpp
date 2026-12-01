@@ -1,4 +1,7 @@
 #include "aa_dedisperse.hpp"
+#include "aa_device_dedispersion_kernel.hpp"
+#include "aa_params.hpp"
+#include <stdio.h>
 
 namespace astroaccelerate {
 

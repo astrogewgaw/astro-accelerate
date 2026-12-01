@@ -1,5 +1,4 @@
 #include "aa_device_cuda_deprecated_wrappers.cuh"
-#include "aa_params.hpp"
 #include <cuda.h>
 #include <cuda_runtime.h>
 
@@ -7,7 +6,7 @@ namespace astroaccelerate {
 
 __device__ __inline__ void Reduce_SM(float* s_input) {
   for(int i = (blockDim.x >> 1); i > 16; i = i >> 1) {
-    if(threadIdx.x < i) {
+    if(threadIdx.x < (unsigned int)i) {
       s_input[threadIdx.x] = s_input[threadIdx.x] + s_input[threadIdx.x + i];
     }
     __syncthreads();
@@ -16,7 +15,7 @@ __device__ __inline__ void Reduce_SM(float* s_input) {
 
 __device__ __inline__ void Reduce_SM(int* s_input) {
   for(int i = (blockDim.x >> 1); i > 16; i = i >> 1) {
-    if(threadIdx.x < i) {
+    if(threadIdx.x < (unsigned int)i) {
       s_input[threadIdx.x] = s_input[threadIdx.x] + s_input[threadIdx.x + i];
     }
     __syncthreads();
@@ -39,11 +38,11 @@ __device__ __inline__ void Reduce_WARP(int* sum) {
  * \brief zero_dm_kernel.
  * \todo Needs cleaning and optimizing (WA 21/10/16).
  */
-__global__ void zero_dm_kernel(unsigned short* d_input,
-                               int             nchans,
-                               int             nsamp,
-                               int             nbits,
-                               float*          normalization_factor) {
+__global__ void zero_dm_kernel(unsigned short*      d_input,
+                               int                  nchans,
+                               [[maybe_unused]] int nsamp,
+                               int                  nbits,
+                               float*               normalization_factor) {
   int                     t = threadIdx.x;
   extern __shared__ float s_input[];
   float                   sum          = 0.0f;
@@ -51,7 +50,7 @@ __global__ void zero_dm_kernel(unsigned short* d_input,
 
   for(int c = 0; c < n_iterations; c++) {
     size_t pos = c * blockDim.x + t;
-    if(pos < nchans) {
+    if(pos < (size_t)nchans) {
       size_t global_pos = blockIdx.x * ((size_t)nchans) + pos;
       sum += d_input[global_pos];
     }
@@ -75,9 +74,9 @@ __global__ void zero_dm_kernel(unsigned short* d_input,
 
   for(int c = 0; c < n_iterations; c++) {
     size_t pos = c * blockDim.x + t;
-    if(pos < nchans) {
+    if(pos < (size_t)nchans) {
       size_t         global_pos = blockIdx.x * ((size_t)nchans) + pos;
-      unsigned short value;
+      unsigned short value      = 0;
       float          result =
           (float)d_input[global_pos] - sum + normalization_factor[pos];
       if(nbits == 4) {
@@ -137,7 +136,7 @@ __global__ void normalization_transposed_kernel(InputType* d_input,
   // Find final sum
   for(int i = 16; i > 0; i = i >> 1) {
     int pos = threadIdx.y * 32 + threadIdx.x;
-    if(threadIdx.y < i) {
+    if(threadIdx.y < (unsigned int)i) {
       s_sum_DDTR_dm[pos] = s_sum_DDTR_dm[pos] + s_sum_DDTR_dm[pos + i * 32];
     }
     __syncthreads();
@@ -152,8 +151,8 @@ __global__ void normalization_transposed_kernel(InputType* d_input,
     size_t pos_dm = 32 * i + threadIdx.y;
     if(pos_dm < nDMs && pos_t < nTimesamples) {
       size_t    global_pos = pos_dm * nTimesamples + pos_t;
-      InputType value;
-      float     result = (float)d_input[global_pos] - sum;
+      InputType value      = 0;
+      float     result     = (float)d_input[global_pos] - sum;
 
       if(nbits == 4) {
         if(result < 0)

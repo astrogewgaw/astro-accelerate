@@ -1,5 +1,7 @@
 #include "aa_corner_turn.hpp"
+#include "aa_device_corner_turn_kernel.hpp"
 #include "aa_gpu_timer.hpp"
+#include "aa_params.hpp"
 
 namespace astroaccelerate {
 

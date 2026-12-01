@@ -1,6 +1,4 @@
 #include "aa_device_spectrum_whitening_kernel.hpp"
-#include "aa_host_utilities.hpp"
-#include "aa_params.hpp"
 #include <cufft.h>
 #include <stdio.h>
 #include <vector>

@@ -1,4 +1,3 @@
-#include "aa_device_MSD_Configuration.hpp"
 #include "aa_device_MSD_normal_kernel.hpp"
 #include "aa_device_MSD_shared_kernel_functions.cuh"
 #include "aa_params.hpp"

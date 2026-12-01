@@ -1,4 +1,5 @@
 #include "aa_pipeline_wrapper_functions.hpp"
+#include "aa_pipeline_generic.hpp"
 
 namespace astroaccelerate {
 

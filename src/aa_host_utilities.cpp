@@ -1,6 +1,6 @@
 #include "aa_host_utilities.hpp"
 #include "aa_device_spectrum_whitening.hpp"
-#include "presto.hpp"
+#include "aa_median.hpp"
 #include "presto_funcs.hpp"
 #include <algorithm>
 #include <cuda.h>
@@ -8,7 +8,6 @@
 #include <fstream>
 #include <iostream>
 #include <stdio.h>
-#include <string>
 #include <vector>
 
 namespace astroaccelerate {

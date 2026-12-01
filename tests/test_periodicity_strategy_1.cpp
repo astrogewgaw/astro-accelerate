@@ -1,27 +1,61 @@
-#include "aa_periodicity_strategy.hpp"
 #include <iostream>
+
+#include "aa_periodicity_plan.hpp"
+#include "aa_periodicity_strategy.hpp"
 
 using namespace astroaccelerate;
 
-int main() {
-  std::cout << "Running test_ddtr_strategy_1.cpp" << std::endl;
-  const float             sigma_cutoff             = 0.0;
-  const float             sigma_constant           = 0.0;
-  const int               nHarmonics               = 0.0;
-  const int               export_powers            = 0.0;
-  const bool              candidate_algorithm      = false;
-  const bool              enable_outlier_rejection = false;
-  aa_periodicity_plan     plan(sigma_cutoff,
-                               sigma_constant,
-                               nHarmonics,
-                               export_powers,
-                               candidate_algorithm,
-                               enable_outlier_rejection);
-  aa_periodicity_strategy strategy(plan);
+namespace {
 
-  if(strategy.ready()) {
-    // The above parameters should not allow strategy to become ready.
-    std::cout << "Fail." << std::endl;
+/** \brief Periodicity plan with one DM range of 100 trials. */
+aa_periodicity_plan make_plan(const float sigma_cutoff,
+                              const float sigma_outlier_rejection_threshold,
+                              const int   nHarmonics) {
+  float     dm_low[]  = {0.0f};
+  float     dm_high[] = {100.0f};
+  float     dm_step[] = {1.0f};
+  int       inBin[]   = {1};
+  const int ndms[]    = {100};
+  return aa_periodicity_plan(sigma_cutoff,
+                             true,
+                             sigma_outlier_rejection_threshold,
+                             nHarmonics,
+                             1,     // harmonic sum algorithm
+                             false, // scalloping loss mitigation
+                             true,  // interbinning
+                             0,     // candidate selection algorithm
+                             1 << 20,
+                             64e-6,
+                             1,
+                             dm_low,
+                             dm_high,
+                             dm_step,
+                             inBin,
+                             ndms);
+}
+
+} // namespace
+
+int main() {
+  std::cout << "Running test_periodicity_strategy_1.cpp" << std::endl;
+  const size_t available_memory = size_t(4) << 30;
+
+  // Zero harmonics and a zero outlier rejection threshold must not give a
+  // ready strategy.
+  aa_periodicity_plan     invalid_plan = make_plan(0.0f, 0.0f, 0);
+  aa_periodicity_strategy invalid_strategy(invalid_plan, available_memory);
+  if(invalid_strategy.ready()) {
+    std::cout << "Fail: strategy with invalid parameters is ready."
+              << std::endl;
+    return 0;
+  }
+
+  // Valid parameters with ample memory give a ready strategy.
+  aa_periodicity_plan     valid_plan = make_plan(6.0f, 3.0f, 32);
+  aa_periodicity_strategy valid_strategy(valid_plan, available_memory);
+  if(!valid_strategy.ready()) {
+    std::cout << "Fail: strategy with valid parameters is not ready."
+              << std::endl;
     return 0;
   }
 

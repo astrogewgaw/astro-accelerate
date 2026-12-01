@@ -2,7 +2,6 @@
 #define ASTRO_ACCELERATE_AA_TIMELOG_HPP
 
 #include "aa_log.hpp"
-#include <algorithm>
 #include <fstream>
 #include <iostream>
 #include <map>

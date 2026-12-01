@@ -1,16 +1,9 @@
 #ifndef ASTRO_ACCELERATE_AA_FDAS_HOST_HPP
 #define ASTRO_ACCELERATE_AA_FDAS_HOST_HPP
 
-#include "aa_fdas_device.hpp"
 #include "aa_fdas_util.hpp"
-#include "aa_params.hpp"
 #include <cufft.h>
 
-#include "aa_fdas_test_parameters.hpp"
-#include "aa_params.hpp"
-#include "presto.hpp"
-#include "presto_funcs.hpp"
-#include <errno.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>

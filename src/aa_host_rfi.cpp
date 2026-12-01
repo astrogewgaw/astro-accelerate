@@ -3,7 +3,6 @@
 #include <stdlib.h>
 
 #include "aa_host_rfi.hpp"
-#include "aa_params.hpp"
 
 namespace astroaccelerate {
 
@@ -322,7 +321,6 @@ void rfi(int nsamp, int nchans, std::vector<unsigned short>& input_buffer) {
 
   // Find the mean and SD of the mean and SD...
   int finish  = 0;
-  int rounds  = 1;
   int counter = 0;
 
   double mean_of_mean = 0.0;
@@ -400,7 +398,6 @@ void rfi(int nsamp, int nchans, std::vector<unsigned short>& input_buffer) {
     old_var_of_mean  = var_of_mean;
     old_mean_of_var  = mean_of_var;
     old_var_of_var   = var_of_var;
-    rounds++;
   }
 
   printf("\n0 %lf %lf", mean_of_mean, var_of_mean);
@@ -429,7 +426,6 @@ void rfi(int nsamp, int nchans, std::vector<unsigned short>& input_buffer) {
   }
 
   finish  = 0;
-  rounds  = 1;
   counter = 0;
 
   mean_of_mean = 0.0;
@@ -508,7 +504,6 @@ void rfi(int nsamp, int nchans, std::vector<unsigned short>& input_buffer) {
     old_var_of_mean  = var_of_mean;
     old_mean_of_var  = mean_of_var;
     old_var_of_var   = var_of_var;
-    rounds++;
   }
 
   printf("\n0 %lf %lf", mean_of_mean, var_of_mean);

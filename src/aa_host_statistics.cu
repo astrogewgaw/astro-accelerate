@@ -7,20 +7,20 @@
 namespace astroaccelerate {
 
 /** \brief Print run statistics. */
-void statistics(char*        string,
-                int          i,
-                cudaStream_t stream,
-                clock_t*     in_time,
-                clock_t*     out_time,
-                int          maxshift,
-                int          total_ndms,
-                int          nchans,
-                int          nsamp,
-                float        tsamp,
-                float*       dm_low,
-                float*       dm_high,
-                float*       dm_step,
-                int*         ndms) {
+void statistics(char*                         string,
+                [[maybe_unused]] int          i,
+                [[maybe_unused]] cudaStream_t stream,
+                clock_t*                      in_time,
+                clock_t*                      out_time,
+                int                           maxshift,
+                int                           total_ndms,
+                int                           nchans,
+                int                           nsamp,
+                float                         tsamp,
+                [[maybe_unused]] float*       dm_low,
+                [[maybe_unused]] float*       dm_high,
+                [[maybe_unused]] float*       dm_step,
+                [[maybe_unused]] int*         ndms) {
 
   int num_reg         = SNUMREG;
   int divisions_in_t  = SDIVINT;
@@ -58,7 +58,7 @@ void statistics(char*        string,
             (time)) /
                1000000000);
 
-    float num_threads = total_ndms * (nsamp - maxshift) / (num_reg);
+    float num_threads = (float)total_ndms * (nsamp - maxshift) / (num_reg);
     float data_size_loaded =
         (num_threads * nchans * sizeof(float)) / 1000000000;
     float bandwidth = data_size_loaded / time;

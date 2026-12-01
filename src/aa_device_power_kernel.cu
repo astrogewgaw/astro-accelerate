@@ -1,4 +1,3 @@
-#include "aa_params.hpp"
 #include <cuda.h>
 #include <cuda_runtime.h>
 #include <cufft.h>

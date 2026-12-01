@@ -17,7 +17,6 @@
 #include "aa_filterbank_metadata.hpp"
 #include "aa_pipeline_api.hpp"
 #include "aa_sigproc_input.hpp"
-#include "aa_taskflow_pipeline.hpp"
 
 using namespace astroaccelerate;
 

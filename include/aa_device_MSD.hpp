@@ -1,12 +1,7 @@
 #ifndef ASTRO_ACCELERATE_AA_DEVICE_MSD_HPP
 #define ASTRO_ACCELERATE_AA_DEVICE_MSD_HPP
 
-#include <vector>
-
 #include "aa_device_MSD_Configuration.hpp"
-#include "aa_device_MSD_normal_kernel.hpp"
-#include "aa_device_MSD_outlier_rejection_kernel.hpp"
-#include "aa_device_MSD_shared_kernel_functions.hpp"
 
 namespace astroaccelerate {
 

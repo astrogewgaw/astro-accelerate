@@ -1,4 +1,6 @@
 #include "aa_fdas_util.hpp"
+#include <errno.h>
+#include <stdio.h>
 
 namespace astroaccelerate {
 

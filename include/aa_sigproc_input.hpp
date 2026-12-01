@@ -1,9 +1,7 @@
 #ifndef ASTRO_ACCELERATE_AA_SIGPROC_INPUT_HPP
 #define ASTRO_ACCELERATE_AA_SIGPROC_INPUT_HPP
 
-#include <iostream>
 #include <stdio.h>
-#include <string.h>
 #include <vector>
 
 #include "aa_input.hpp"

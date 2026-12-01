@@ -1,7 +1,5 @@
 #include "aa_device_set_stretch.hpp"
 #include "aa_device_set_stretch_kernel.hpp"
-#include "aa_params.hpp"
-#include <stdio.h>
 
 namespace astroaccelerate {
 /** \brief Function for Doppler stretch. */

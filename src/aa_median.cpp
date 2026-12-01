@@ -1,4 +1,3 @@
-#include "presto_funcs.hpp"
 
 namespace astroaccelerate {
 

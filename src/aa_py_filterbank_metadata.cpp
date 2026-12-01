@@ -1,5 +1,4 @@
 #include "aa_py_filterbank_metadata.hpp"
-#include "aa_filterbank_metadata.hpp"
 
 namespace astroaccelerate {
 namespace python {

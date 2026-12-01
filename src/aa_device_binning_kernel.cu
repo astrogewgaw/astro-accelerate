@@ -47,10 +47,10 @@ __global__ void bin(unsigned short* d_input, float* d_output, int in_nsamp) {
 }
 
 __global__ void DiT_GPU_v2(float const* __restrict__ d_input,
-                           float*       d_output,
-                           unsigned int nDMs,
-                           unsigned int nTimesamples,
-                           unsigned int dts) {
+                           float*                        d_output,
+                           [[maybe_unused]] unsigned int nDMs,
+                           unsigned int                  nTimesamples,
+                           unsigned int                  dts) {
   float2       ftemp2;
   unsigned int posx, posy, itemp;
 
@@ -79,13 +79,13 @@ void call_kernel_bin(const dim3&           num_blocks,
 }
 
 /** \brief Kernel wrapper function for DiT_GPU_v2 kernel function. */
-void call_kernel_DiT_GPU_v2(const dim3&         gridSize,
-                            const dim3&         blockSize,
-                            float const* const  d_input,
-                            float* const        d_output,
-                            const unsigned int& nDMs,
-                            const unsigned int& nTimesamples,
-                            const unsigned int& dts) {
+void call_kernel_DiT_GPU_v2(const dim3&                          gridSize,
+                            const dim3&                          blockSize,
+                            float const* const                   d_input,
+                            float* const                         d_output,
+                            const unsigned int&                  nDMs,
+                            const unsigned int&                  nTimesamples,
+                            [[maybe_unused]] const unsigned int& dts) {
   DiT_GPU_v2<<<gridSize, blockSize>>>(
       d_input, d_output, nDMs, nTimesamples, (nTimesamples >> 1));
 }

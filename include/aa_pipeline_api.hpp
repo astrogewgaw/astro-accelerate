@@ -6,7 +6,6 @@
 #include <memory>
 #include <ostream>
 #include <stdio.h>
-#include <string>
 
 #include "aa_analysis_plan.hpp"
 #include "aa_analysis_strategy.hpp"
@@ -523,11 +522,15 @@ public:
         return m_periodicity_strategy;
       }
       else {
-        // periodicity_strategy was not yet computed, do it now.
-        aa_periodicity_strategy periodicity_strategy(m_periodicity_plan);
+        // periodicity_strategy was not yet computed, do it now (as in bind()).
+        size_t free_mem, total_mem;
+        cudaMemGetInfo(&free_mem, &total_mem);
+        aa_periodicity_strategy periodicity_strategy(m_periodicity_plan,
+                                                     free_mem);
         if(periodicity_strategy.ready()) {
           m_periodicity_strategy = std::move(periodicity_strategy);
           m_all_strategy.push_back(&m_periodicity_strategy);
+          return m_periodicity_strategy;
         }
         else { // Tried to calculate periodicity strategy, but failed.
           aa_periodicity_strategy empty_strategy;
@@ -912,7 +915,7 @@ public:
    * another.
    * \warning Not yet implemented.
    */
-  bool handoff(aa_pipeline_api& next_pipeline) {
+  bool handoff([[maybe_unused]] aa_pipeline_api& next_pipeline) {
     /**
      * Handoff control over the data to the next pipeline.
      *

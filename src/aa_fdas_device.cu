@@ -3,6 +3,7 @@
 
 #include "aa_device_cuda_deprecated_wrappers.cuh"
 #include "aa_fdas_device.hpp"
+#include "aa_params.hpp"
 
 namespace astroaccelerate {
 
@@ -42,7 +43,7 @@ do_FFT_no_reorder(float2* s_input, int N, int bits) { // in-place
   B_write_index = 2 * threadIdx.x + 1;
 
   for(r = 1; r < bits; r++) {
-    if(threadIdx.x < Nhalf) {
+    if(threadIdx.x < (unsigned int)Nhalf) {
       Bj = (2 * threadIdx.x + 1) >> r;
 
       Bk = PoTm1 * Bj;
@@ -64,7 +65,7 @@ do_FFT_no_reorder(float2* s_input, int N, int bits) { // in-place
       PoTm1 = PoTm1 << 1;
     }
     __syncthreads();
-    if(threadIdx.x < Nhalf) {
+    if(threadIdx.x < (unsigned int)Nhalf) {
       s_input[A_write_index] = A_DFT_value;
       s_input[B_write_index] = B_DFT_value;
     }
@@ -73,7 +74,7 @@ do_FFT_no_reorder(float2* s_input, int N, int bits) { // in-place
 
   //-----------------------------------------------
   //----- Last exchange
-  if(threadIdx.x < Nhalf) {
+  if(threadIdx.x < (unsigned int)Nhalf) {
     ftemp  = s_input[A_read_index];
     ftemp2 = s_input[B_read_index];
 
@@ -83,7 +84,7 @@ do_FFT_no_reorder(float2* s_input, int N, int bits) { // in-place
     B_DFT_value.y = ftemp.y - ftemp2.y;
   }
   __syncthreads();
-  if(threadIdx.x < Nhalf) {
+  if(threadIdx.x < (unsigned int)Nhalf) {
     s_input[A_write_index] = A_DFT_value;
     s_input[B_write_index] = B_DFT_value;
   }
@@ -337,7 +338,7 @@ do_IFFT_no_reorder(float2* s_input, int N, int bits) { // in-place
 
   //-----> FFT
   //-->
-  if(threadIdx.x < Nhalf) {
+  if(threadIdx.x < (unsigned int)Nhalf) {
     PoT   = 1;
     PoTp1 = 2;
 
@@ -397,7 +398,7 @@ do_IFFT_no_reorder(float2* s_input, int N, int bits) { // in-place
   __syncthreads();
 
   for(q = 6; q <= bits; q++) {
-    if(threadIdx.x < Nhalf) {
+    if(threadIdx.x < (unsigned int)Nhalf) {
       m_param = threadIdx.x & (PoT - 1);
       j       = threadIdx.x >> (q - 1);
 
@@ -419,7 +420,7 @@ do_IFFT_no_reorder(float2* s_input, int N, int bits) { // in-place
       PoTp1 = PoTp1 << 1;
     }
     __syncthreads();
-    if(threadIdx.x < Nhalf) {
+    if(threadIdx.x < (unsigned int)Nhalf) {
       s_input[A_read_index] = A_DFT_value;
       s_input[B_read_index] = B_DFT_value;
     }
@@ -1078,13 +1079,13 @@ static __device__ inline float pwcalc(float2 cpx) {
 
 /* -------- FDAS KERNELS ----------*/
 
-__global__ void cuda_overlap_copy(float2* d_ext_data,
-                                  float2* d_cpx_signal,
-                                  int     sigblock,
-                                  int     sig_rfftlen,
-                                  int     sig_tot_convlen,
-                                  int     kern_offset,
-                                  int     total_blocks) {
+__global__ void cuda_overlap_copy(float2*              d_ext_data,
+                                  float2*              d_cpx_signal,
+                                  int                  sigblock,
+                                  [[maybe_unused]] int sig_rfftlen,
+                                  int                  sig_tot_convlen,
+                                  int                  kern_offset,
+                                  int                  total_blocks) {
   int tid        = blockIdx.x * blockDim.x + threadIdx.x;
   int numthreads = blockDim.x * gridDim.x;
 
@@ -1119,13 +1120,13 @@ void call_kernel_cuda_overlap_copy(float2* const d_ext_data,
                                           total_blocks);
 }
 
-__global__ void cuda_overlap_copy_smallblk(float2* d_ext_data,
-                                           float2* d_cpx_signal,
-                                           int     sigblock,
-                                           int     sig_rfftlen,
-                                           int     sig_tot_convlen,
-                                           int     kern_offset,
-                                           int     total_blocks) {
+__global__ void cuda_overlap_copy_smallblk(float2*              d_ext_data,
+                                           float2*              d_cpx_signal,
+                                           int                  sigblock,
+                                           int                  sig_rfftlen,
+                                           int                  sig_tot_convlen,
+                                           int                  kern_offset,
+                                           [[maybe_unused]] int total_blocks) {
   int tid       = blockIdx.x * blockDim.x + threadIdx.x;
   int read_idx  = blockIdx.x * sigblock - kern_offset + threadIdx.x;
   int write_idx = blockIdx.x * KERNLEN + threadIdx.x;
@@ -1136,7 +1137,7 @@ __global__ void cuda_overlap_copy_smallblk(float2* d_ext_data,
     d_ext_data[tid].y = 0.0f;
   }
 
-  if(threadIdx.x >= kern_offset && blockIdx.x == 0) // first block
+  if(threadIdx.x >= (unsigned int)kern_offset && blockIdx.x == 0) // first block
     d_ext_data[threadIdx.x] = d_cpx_signal[threadIdx.x - kern_offset];
 
   // copy overlapped blocks
@@ -1357,12 +1358,12 @@ __global__ void cuda_ffdotpow_concat_2d_ndm_inbin(float2* d_ffdot_plane_cpx,
                                                   float*  d_ffdot_plane,
                                                   int     kernlen,
                                                   int     siglen,
-                                                  int     nkern,
-                                                  int     kern_offset,
-                                                  int     total_blocks,
-                                                  int     sig_tot_convlen,
-                                                  int     sig_totlen,
-                                                  int     ndm)
+                                                  [[maybe_unused]] int nkern,
+                                                  int kern_offset,
+                                                  int total_blocks,
+                                                  int sig_tot_convlen,
+                                                  int sig_totlen,
+                                                  int ndm)
 /* Copies useful points from convolved complex f-fdot array (discarding
    contaminated ends) */
 /* calculates complex signal power and places result in float f-fdot array */
@@ -1457,14 +1458,15 @@ void call_kernel_customfft_fwd_temps_no_reorder(float2* const d_signal) {
   customfft_fwd_temps_no_reorder<<<NKERN, KERNLEN>>>(d_signal);
 }
 
-__global__ void cuda_convolve_customfft_wes_no_reorder02(float2* d_kernel,
-                                                         float2* d_signal,
-                                                         float*  d_ffdot_pw,
-                                                         int     sigblock,
-                                                         int   sig_tot_convlen,
-                                                         int   sig_totlen,
-                                                         int   offset,
-                                                         float scale)
+__global__ void
+cuda_convolve_customfft_wes_no_reorder02(float2*              d_kernel,
+                                         float2*              d_signal,
+                                         float*               d_ffdot_pw,
+                                         int                  sigblock,
+                                         [[maybe_unused]] int sig_tot_convlen,
+                                         int                  sig_totlen,
+                                         int                  offset,
+                                         float                scale)
 /* convolution kernel using Karel Adamek's custom FFT, deployed here with
    modifications by Wes Armour. It performs the forward FFT and then loops
    through filters.(1-d blocks) It also uses half the templates and computes the
@@ -1737,16 +1739,16 @@ void call_kernel_cuda_convolve_customfft_wes_no_reorder02(
                                                                 scale);
 }
 
-__global__ void
-cuda_convolve_customfft_wes_no_reorder02_inbin(float2* d_kernel,
-                                               float2* d_signal,
-                                               float*  d_ffdot_pw,
-                                               int     sigblock,
-                                               int     sig_tot_convlen,
-                                               int     sig_totlen,
-                                               int     offset,
-                                               float   scale,
-                                               float2* ip_edge_points)
+__global__ void cuda_convolve_customfft_wes_no_reorder02_inbin(
+    float2*              d_kernel,
+    float2*              d_signal,
+    float*               d_ffdot_pw,
+    int                  sigblock,
+    [[maybe_unused]] int sig_tot_convlen,
+    int                  sig_totlen,
+    int                  offset,
+    float                scale,
+    float2*              ip_edge_points)
 /* convolution kernel using Karel Adamek's custom FFT, deployed here with
    modifications by Wes Armour. It performs the forward FFT and then loops
    through filters.(1-d blocks) It also uses half the templates and computes the
@@ -1988,7 +1990,7 @@ cuda_convolve_customfft_wes_no_reorder02_inbin(float2* d_kernel,
       // 2. read them in the shared memory
       s_input[tx + sigblock] = __ldg(&ip_edge_points[bx + 1]);
 
-      if(bx < gridDim.x - 1)
+      if((unsigned int)bx < gridDim.x - 1)
         s_input_trans[tx + sigblock] =
             __ldg(&ip_edge_points[bx + gridDim.x + 1]);
     }
@@ -2170,21 +2172,25 @@ GPU_CONV_kFFT_mk11_2elem_2v(float2 const* __restrict__ d_input_signal,
     // Saving data
     pos = t * useful_part_size * nConvolutions + blockIdx.x * useful_part_size +
           threadIdx.x;
-    if(threadIdx.x >= offset && threadIdx.x < (useful_part_size + offset)) {
+    if(threadIdx.x >= (unsigned int)offset &&
+       threadIdx.x < (unsigned int)(useful_part_size + offset)) {
       d_output_plane_reduced[pos - offset] = pwcalc(s_input_1[threadIdx.x]);
     }
-    if((threadIdx.x + (KERNLEN >> 1)) >= offset &&
-       (threadIdx.x + (KERNLEN >> 1)) < (useful_part_size + offset)) {
+    if((threadIdx.x + (KERNLEN >> 1)) >= (unsigned int)offset &&
+       (threadIdx.x + (KERNLEN >> 1)) <
+           (unsigned int)(useful_part_size + offset)) {
       d_output_plane_reduced[pos + (KERNLEN >> 1) - offset] =
           pwcalc(s_input_1[threadIdx.x + (KERNLEN >> 1)]);
     }
     pos = (NKERN - 1 - t) * useful_part_size * nConvolutions +
           blockIdx.x * useful_part_size + threadIdx.x;
-    if(threadIdx.x >= offset && threadIdx.x < (useful_part_size + offset)) {
+    if(threadIdx.x >= (unsigned int)offset &&
+       threadIdx.x < (unsigned int)(useful_part_size + offset)) {
       d_output_plane_reduced[pos - offset] = pwcalc(s_input_2[threadIdx.x]);
     }
-    if((threadIdx.x + (KERNLEN >> 1)) >= offset &&
-       (threadIdx.x + (KERNLEN >> 1)) < (useful_part_size + offset)) {
+    if((threadIdx.x + (KERNLEN >> 1)) >= (unsigned int)offset &&
+       (threadIdx.x + (KERNLEN >> 1)) <
+           (unsigned int)(useful_part_size + offset)) {
       d_output_plane_reduced[pos + (KERNLEN >> 1) - offset] =
           pwcalc(s_input_2[threadIdx.x + (KERNLEN >> 1)]);
     }
@@ -2215,11 +2221,13 @@ GPU_CONV_kFFT_mk11_2elem_2v(float2 const* __restrict__ d_input_signal,
 
   pos = ((NKERN - 1) / 2) * useful_part_size * nConvolutions +
         blockIdx.x * useful_part_size + threadIdx.x;
-  if(threadIdx.x >= offset && threadIdx.x < (useful_part_size + offset)) {
+  if(threadIdx.x >= (unsigned int)offset &&
+     threadIdx.x < (unsigned int)(useful_part_size + offset)) {
     d_output_plane_reduced[pos - offset] = pwcalc(s_input_1[threadIdx.x]);
   }
-  if((threadIdx.x + (KERNLEN >> 1)) >= offset &&
-     (threadIdx.x + (KERNLEN >> 1)) < (useful_part_size + offset)) {
+  if((threadIdx.x + (KERNLEN >> 1)) >= (unsigned int)offset &&
+     (threadIdx.x + (KERNLEN >> 1)) <
+         (unsigned int)(useful_part_size + offset)) {
     d_output_plane_reduced[pos + (KERNLEN >> 1) - offset] =
         pwcalc(s_input_1[threadIdx.x + (KERNLEN >> 1)]);
   }
@@ -2321,42 +2329,50 @@ GPU_CONV_kFFT_mk11_4elem_2v(float2 const* __restrict__ d_input_signal,
     // Saving data
     pos = t * useful_part_size * nConvolutions + blockIdx.x * useful_part_size +
           threadIdx.x;
-    if(threadIdx.x >= offset && threadIdx.x < (useful_part_size + offset)) {
+    if(threadIdx.x >= (unsigned int)offset &&
+       threadIdx.x < (unsigned int)(useful_part_size + offset)) {
       d_output_plane_reduced[pos - offset] = pwcalc(s_input_1[threadIdx.x]);
     }
-    if((threadIdx.x + (KERNLEN >> 2)) >= offset &&
-       (threadIdx.x + (KERNLEN >> 2)) < (useful_part_size + offset)) {
+    if((threadIdx.x + (KERNLEN >> 2)) >= (unsigned int)offset &&
+       (threadIdx.x + (KERNLEN >> 2)) <
+           (unsigned int)(useful_part_size + offset)) {
       d_output_plane_reduced[pos + (KERNLEN >> 2) - offset] =
           pwcalc(s_input_1[threadIdx.x + (KERNLEN >> 2)]);
     }
-    if((threadIdx.x + (KERNLEN >> 1)) >= offset &&
-       (threadIdx.x + (KERNLEN >> 1)) < (useful_part_size + offset)) {
+    if((threadIdx.x + (KERNLEN >> 1)) >= (unsigned int)offset &&
+       (threadIdx.x + (KERNLEN >> 1)) <
+           (unsigned int)(useful_part_size + offset)) {
       d_output_plane_reduced[pos + (KERNLEN >> 1) - offset] =
           pwcalc(s_input_1[threadIdx.x + (KERNLEN >> 1)]);
     }
-    if((threadIdx.x + 3 * (KERNLEN >> 2)) >= offset &&
-       (threadIdx.x + 3 * (KERNLEN >> 2)) < (useful_part_size + offset)) {
+    if((threadIdx.x + 3 * (KERNLEN >> 2)) >= (unsigned int)offset &&
+       (threadIdx.x + 3 * (KERNLEN >> 2)) <
+           (unsigned int)(useful_part_size + offset)) {
       d_output_plane_reduced[pos + 3 * (KERNLEN >> 2) - offset] =
           pwcalc(s_input_1[threadIdx.x + 3 * (KERNLEN >> 2)]);
     }
 
     pos = (NKERN - 1 - t) * useful_part_size * nConvolutions +
           blockIdx.x * useful_part_size + threadIdx.x;
-    if(threadIdx.x >= offset && threadIdx.x < (useful_part_size + offset)) {
+    if(threadIdx.x >= (unsigned int)offset &&
+       threadIdx.x < (unsigned int)(useful_part_size + offset)) {
       d_output_plane_reduced[pos - offset] = pwcalc(s_input_2[threadIdx.x]);
     }
-    if((threadIdx.x + (KERNLEN >> 2)) >= offset &&
-       (threadIdx.x + (KERNLEN >> 2)) < (useful_part_size + offset)) {
+    if((threadIdx.x + (KERNLEN >> 2)) >= (unsigned int)offset &&
+       (threadIdx.x + (KERNLEN >> 2)) <
+           (unsigned int)(useful_part_size + offset)) {
       d_output_plane_reduced[pos + (KERNLEN >> 2) - offset] =
           pwcalc(s_input_2[threadIdx.x + (KERNLEN >> 2)]);
     }
-    if((threadIdx.x + (KERNLEN >> 1)) >= offset &&
-       (threadIdx.x + (KERNLEN >> 1)) < (useful_part_size + offset)) {
+    if((threadIdx.x + (KERNLEN >> 1)) >= (unsigned int)offset &&
+       (threadIdx.x + (KERNLEN >> 1)) <
+           (unsigned int)(useful_part_size + offset)) {
       d_output_plane_reduced[pos + (KERNLEN >> 1) - offset] =
           pwcalc(s_input_2[threadIdx.x + (KERNLEN >> 1)]);
     }
-    if((threadIdx.x + 3 * (KERNLEN >> 2)) >= offset &&
-       (threadIdx.x + 3 * (KERNLEN >> 2)) < (useful_part_size + offset)) {
+    if((threadIdx.x + 3 * (KERNLEN >> 2)) >= (unsigned int)offset &&
+       (threadIdx.x + 3 * (KERNLEN >> 2)) <
+           (unsigned int)(useful_part_size + offset)) {
       d_output_plane_reduced[pos + 3 * (KERNLEN >> 2) - offset] =
           pwcalc(s_input_2[threadIdx.x + 3 * (KERNLEN >> 2)]);
     }
@@ -2401,21 +2417,25 @@ GPU_CONV_kFFT_mk11_4elem_2v(float2 const* __restrict__ d_input_signal,
 
   pos = ((NKERN - 1) / 2) * useful_part_size * nConvolutions +
         blockIdx.x * useful_part_size + threadIdx.x;
-  if(threadIdx.x >= offset && threadIdx.x < (useful_part_size + offset)) {
+  if(threadIdx.x >= (unsigned int)offset &&
+     threadIdx.x < (unsigned int)(useful_part_size + offset)) {
     d_output_plane_reduced[pos - offset] = pwcalc(s_input_1[threadIdx.x]);
   }
-  if((threadIdx.x + (KERNLEN >> 2)) >= offset &&
-     (threadIdx.x + (KERNLEN >> 2)) < (useful_part_size + offset)) {
+  if((threadIdx.x + (KERNLEN >> 2)) >= (unsigned int)offset &&
+     (threadIdx.x + (KERNLEN >> 2)) <
+         (unsigned int)(useful_part_size + offset)) {
     d_output_plane_reduced[pos + (KERNLEN >> 2) - offset] =
         pwcalc(s_input_1[threadIdx.x + (KERNLEN >> 2)]);
   }
-  if((threadIdx.x + (KERNLEN >> 1)) >= offset &&
-     (threadIdx.x + (KERNLEN >> 1)) < (useful_part_size + offset)) {
+  if((threadIdx.x + (KERNLEN >> 1)) >= (unsigned int)offset &&
+     (threadIdx.x + (KERNLEN >> 1)) <
+         (unsigned int)(useful_part_size + offset)) {
     d_output_plane_reduced[pos + (KERNLEN >> 1) - offset] =
         pwcalc(s_input_1[threadIdx.x + (KERNLEN >> 1)]);
   }
-  if((threadIdx.x + 3 * (KERNLEN >> 2)) >= offset &&
-     (threadIdx.x + 3 * (KERNLEN >> 2)) < (useful_part_size + offset)) {
+  if((threadIdx.x + 3 * (KERNLEN >> 2)) >= (unsigned int)offset &&
+     (threadIdx.x + 3 * (KERNLEN >> 2)) <
+         (unsigned int)(useful_part_size + offset)) {
     d_output_plane_reduced[pos + 3 * (KERNLEN >> 2) - offset] =
         pwcalc(s_input_1[threadIdx.x + 3 * (KERNLEN >> 2)]);
   }
